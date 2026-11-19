@@ -542,11 +542,6 @@ static vector_result_t default_growing_strategy(int64_t const currentCapacity, i
 
     int64_t newCapacity = currentCapacity * 2;
 
-    vector_result_t validationResult = validate_capacity(newCapacity);
-
-    if (validationResult != VECTOR_SUCCESS)
-        return validationResult;
-
     *newCapacityOut = newCapacity;
     return VECTOR_SUCCESS;
 }
@@ -732,6 +727,18 @@ vector_result_t vector_create(
 
     *vectorOut = vector;
     return VECTOR_SUCCESS;
+}
+
+vector_result_t vector_create_default(vector_t **vectorOut)
+{
+    return vector_create(
+        DEFAULT_VECTOR_CAPACITY,
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        vectorOut
+    );
 }
 
 vector_result_t vector_free(vector_t **vector)

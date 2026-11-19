@@ -1,12 +1,14 @@
 # Define source files.
 set(CONFETTI_SOURCES
     "vector.c"
+    "vector_helpers.c"
     "linked_list.c"
 )
 
 # Define header files.
 set(CONFETTI_HEADERS
     "include/vector.h" 
+    "include/vector_helpers.h"
     "include/linked_list.h"
 )
 

@@ -386,6 +386,26 @@ CONFETTI_EXPORT vector_result_t vector_create(
     vector_t **vectorOut);
 
 /**
+ * @brief Creates a vector using the library's default configuration.
+ *
+ * Creates a new vector with `DEFAULT_VECTOR_CAPACITY` and the default
+ * capacity-growing, element-copying, element-freeing, and printing
+ * behaviours.
+ *
+ * This function is equivalent to calling `vector_create()` with
+ * `DEFAULT_VECTOR_CAPACITY` and `NULL` for all optional callback
+ * parameters.
+ *
+ * @param vectorOut Pointer to a `vector_t *` that receives the address
+ *        of the newly created vector. Must not be `NULL`.
+ *
+ * @return `VECTOR_SUCCESS` if the vector was created successfully.
+ * @return `VECTOR_INVALID_PARAMS_ERROR` if `vectorOut` is `NULL`.
+ * @return Any other error returned by `vector_create()`.
+ */
+vector_result_t vector_create_default(vector_t **vectorOut);
+
+/**
  * @brief Frees a vector and all elements stored within it.
  *
  * Releases the memory allocated for every active element, the internal
