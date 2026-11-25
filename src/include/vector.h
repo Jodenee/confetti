@@ -216,6 +216,15 @@ typedef vector_result_t (*vector_print_function_t)(
     size_t size,
     FILE *stream);
 
+typedef vector_result_t (*vector_value_copy_function_t)(
+    const void *const value, 
+    size_t size,
+    void **valueOut);
+
+typedef vector_result_t (*vector_element_value_free_function_t)(
+    void *value,
+    size_t size);
+
 #pragma endregion
 
 #pragma region Public Structures
@@ -227,8 +236,10 @@ typedef vector_result_t (*vector_print_function_t)(
  */
 typedef struct vector_element
 {
-    size_t size; /**< Size of the value in bytes. */
-    void *value; /**< Pointer to the data stored in the vector element. */
+    size_t size;                                    /**< Size of the value in bytes. */
+    void *value;                                    /**< Pointer to the data stored in the vector element. */
+    vector_value_copy_function_t copyValue;         /**< Callback used to copy the element's value */
+    vector_element_value_free_function_t valueFree; /**< Callback used to free element values. */
 } vector_element_t;
 
 /**
@@ -243,13 +254,15 @@ typedef struct vector_element
  */
 typedef struct vector
 {
-    int64_t size;                                       /**< Number of active elements currently stored. */
-    int64_t capacity;                                   /**< Total number of element slots allocated. */
-    vector_element_t **items;                           /**< Internal array containing pointers to active elements. */
-    vector_compare_function_t compare;                  /**< Callback used to compare elements. */
-    vector_sorting_function_t sort;                     /**< Callback used to sort elements. */
-    vector_print_function_t print;                      /**< Callback used by `vector_print()`. */
-    vector_growing_strategy_function_t growingStrategy; /**< Callback used to calculate increased capacity. */
+    int64_t size;                                          /**< Number of active elements currently stored. */
+    int64_t capacity;                                      /**< Total number of element slots allocated. */
+    vector_element_t **items;                              /**< Internal array containing pointers to active elements. */
+    vector_compare_function_t compare;                     /**< Callback used to compare elements. */
+    vector_sorting_function_t sort;                        /**< Callback used to sort elements. */
+    vector_print_function_t print;                         /**< Callback used by `vector_print()`. */
+    vector_growing_strategy_function_t growingStrategy;    /**< Callback used to calculate increased capacity. */
+    vector_value_copy_function_t valueCopy;                /**< Callback used to make copies of values. */
+    vector_element_value_free_function_t elementValueFree; /**< Callback used to free element values. */
 } vector_t;
 
 /**
@@ -382,6 +395,8 @@ CONFETTI_EXPORT vector_result_t vector_create(
     vector_growing_strategy_function_t const grow,
     vector_compare_function_t const compare,
     vector_sorting_function_t const sort,
+    vector_value_copy_function_t valueCopy,
+    vector_element_value_free_function_t const elementValueFree,
     vector_print_function_t const print,
     vector_t **vectorOut);
 

@@ -65,7 +65,13 @@ static bool safe_add_int64(int64_t numberOne, int64_t numberTwo, int64_t *destin
  *
  * @note The returned element owns its allocated value storage.
  */
-static vector_result_t vector_element_create(const void *const value, const size_t size, vector_element_t **elementOut);
+static vector_result_t vector_element_create(
+    const void *const value, 
+    const size_t size, 
+    const vector_value_copy_function_t valueCopy,
+    const vector_element_value_free_function_t valueFree, 
+    vector_element_t **elementOut
+);
 
 /**
  * @brief Replaces the value and size of an existing vector element.
@@ -89,7 +95,11 @@ static vector_result_t vector_element_create(const void *const value, const size
  * @return `VECTOR_INVALID_PARAMS_ERROR` if element is `NULL` or size is zero.
  * @return `VECTOR_ALLOCATION_FAILURE` if memory allocation fails.
  */
-static vector_result_t vector_element_set(vector_element_t *const element, const void *const value, const size_t size);
+static vector_result_t vector_element_set(
+    vector_element_t *const element, 
+    const void *const value, 
+    const size_t size
+);
 
 /**
  * @brief Creates an independent copy of an existing vector element.
@@ -111,7 +121,10 @@ static vector_result_t vector_element_set(vector_element_t *const element, const
  *         or if *elementOut is not `NULL`.
  * @return `VECTOR_ALLOCATION_FAILURE` if memory allocation fails.
  */
-static vector_result_t vector_element_clone(vector_element_t *const element, vector_element_t **elementOut);
+static vector_result_t vector_element_clone(
+    vector_element_t *const element, 
+    vector_element_t **elementOut
+);
 
 /**
  * @brief Validates a vector capacity value.
@@ -322,7 +335,13 @@ static bool safe_add_int64(int64_t numberOne, int64_t numberTwo, int64_t *destin
     return true;
 }
 
-static vector_result_t vector_element_create(const void *const value, const size_t size, vector_element_t **elementOut)
+static vector_result_t vector_element_create(
+    const void *const value, 
+    const size_t size, 
+    const vector_value_copy_function_t copyValue, 
+    const vector_element_value_free_function_t valueFree, 
+    vector_element_t **elementOut
+)
 {
     if (elementOut == NULL || *elementOut != NULL)
         return VECTOR_INVALID_PARAMS_ERROR;
@@ -336,28 +355,34 @@ static vector_result_t vector_element_create(const void *const value, const size
 
     element->value = NULL;
     element->size = size;
+    element->copyValue = copyValue;
+    element->valueFree = valueFree;
 
     if (value != NULL)
     {
-        element->value = (void *)malloc(size);
+        void* copy = NULL;
+        vector_result_t result = copyValue(value, size, &copy);
 
-        if (element->value == NULL)
+        if (result != VECTOR_SUCCESS)
         {
             free(element);
             element = NULL;
 
-            return VECTOR_ALLOCATION_FAILURE;
+            return result;
         }
 
-        memcpy(element->value, value, size);
+        element->value = copy;
     }
 
     *elementOut = element;
     return VECTOR_SUCCESS;
 }
 
-static vector_result_t vector_element_set(vector_element_t *const element, const void *value, const size_t size)
-{
+static vector_result_t vector_element_set(
+    vector_element_t *const element, 
+    const void *value, 
+    const size_t size
+) {
     if (element == NULL)
         return VECTOR_INVALID_PARAMS_ERROR;
     else if (size == 0)
@@ -385,48 +410,64 @@ static vector_result_t vector_element_set(vector_element_t *const element, const
         }
     }
 
-    void *valueCopy = (void*) malloc(size);
+    if (value != NULL)
+    {
+        void* copy = NULL;
+        vector_result_t result = element->copyValue(value, size, &copy);
 
-    if (valueCopy == NULL)
-        return VECTOR_ALLOCATION_FAILURE;
+        if (result != VECTOR_SUCCESS)
+            return result;
 
-    memcpy(valueCopy, value, size);
+        element->value = copy;
+    }
 
-    free(element->value);
-
-    element->value = valueCopy;
     element->size = size;
 
     return VECTOR_SUCCESS;
 }
 
-static vector_result_t vector_element_clone(vector_element_t *const element, vector_element_t **elementOut)
+static vector_result_t vector_element_clone(
+    vector_element_t *const element, 
+    vector_element_t **elementOut
+)
 {
     if (element == NULL)
         return VECTOR_INVALID_PARAMS_ERROR;
     if (elementOut == NULL || *elementOut != NULL)
         return VECTOR_INVALID_PARAMS_ERROR;
 
-    vector_element_t *elementClone = (vector_element_t *)malloc(sizeof(vector_element_t));
+    // vector_element_t *elementClone = (vector_element_t *)malloc(sizeof(vector_element_t));
 
-    if (elementClone == NULL)
-        return VECTOR_ALLOCATION_FAILURE;
+    // if (elementClone == NULL)
+    //     return VECTOR_ALLOCATION_FAILURE;
 
-    elementClone->value = NULL;
-    elementClone->size = element->size;
+    // elementClone->value = NULL;
+    // elementClone->size = element->size;
 
-    if (element->value != NULL)
-    {
-        elementClone->value = (void *)malloc(element->size);
+    // if (element->value != NULL)
+    // {
+    //     elementClone->value = (void *)malloc(element->size);
 
-        if (elementClone->value == NULL)
-        {
-            free(elementClone);
-            return VECTOR_ALLOCATION_FAILURE;
-        }
+    //     if (elementClone->value == NULL)
+    //     {
+    //         free(elementClone);
+    //         return VECTOR_ALLOCATION_FAILURE;
+    //     }
 
-        memcpy(elementClone->value, element->value, element->size);
-    }
+    //     memcpy(elementClone->value, element->value, element->size);
+    // }
+
+    vector_element_t* elementClone = NULL;
+    vector_result_t createResult = vector_element_create(
+        element->value, 
+        element->size, 
+        element->copyValue, 
+        element->valueFree, 
+        &elementClone
+    );
+
+    if (createResult != VECTOR_SUCCESS)
+        return createResult;
 
     *elementOut = elementClone;
     return VECTOR_SUCCESS;
@@ -684,6 +725,32 @@ static vector_result_t default_print(
     return VECTOR_SUCCESS;
 }
 
+static vector_result_t default_value_copy(
+    const void *const value,
+    size_t size,
+    void **valueOut)
+{
+    void *copy = (void *)malloc(size);
+
+    if (copy == NULL)
+        return VECTOR_ALLOCATION_FAILURE;
+    
+    memcpy(copy, value, size);
+
+    *valueOut = copy;
+    return VECTOR_SUCCESS;
+}
+
+static vector_result_t default_element_value_free(
+    void *value,
+    size_t size)
+{
+    free(value);
+    value = NULL;
+
+    return VECTOR_SUCCESS;
+}
+
 #pragma endregion
 
 // public functions
@@ -695,6 +762,8 @@ vector_result_t vector_create(
     vector_growing_strategy_function_t const growingStrategy,
     vector_compare_function_t const compare,
     vector_sorting_function_t const sort,
+    vector_value_copy_function_t const copyValue,
+    vector_element_value_free_function_t const elementValueFree,
     vector_print_function_t const print,
     vector_t **vectorOut)
 {
@@ -716,8 +785,10 @@ vector_result_t vector_create(
     vector->items = (vector_element_t **)calloc(vector->capacity, sizeof(vector_element_t *));
     vector->compare = compare == NULL ? default_compare : compare;
     vector->sort = sort == NULL ? default_sort : sort;
-    vector->print = print == NULL ? default_print : print;
     vector->growingStrategy = growingStrategy == NULL ? default_growing_strategy : growingStrategy;
+    vector->valueCopy = copyValue == NULL ? default_value_copy : copyValue;
+    vector->elementValueFree = elementValueFree == NULL ? default_element_value_free : elementValueFree;
+    vector->print = print == NULL ? default_print : print;
 
     if (vector->items == NULL)
     {
@@ -733,6 +804,8 @@ vector_result_t vector_create_default(vector_t **vectorOut)
 {
     return vector_create(
         DEFAULT_VECTOR_CAPACITY,
+        NULL,
+        NULL,
         NULL,
         NULL,
         NULL,
@@ -797,7 +870,6 @@ vector_result_t vector_print(vector_t *vector, FILE *stream)
     for (int64_t i = 0LL; i < vector->size; i++)
     {
         vector_element_t *element = vector->items[i];
-
         vector_result_t printResult = vector->print(element->value, element->size, outputStream);
 
         if (printResult != VECTOR_SUCCESS)
@@ -852,7 +924,13 @@ vector_result_t vector_prepend(vector_t *vector, const void *value, const size_t
     }
 
     vector_element_t *element = NULL;
-    vector_result_t result = vector_element_create(value, size, &element);
+    vector_result_t result = vector_element_create(
+        value, 
+        size, 
+        vector->valueCopy,
+        vector->elementValueFree, 
+        &element
+    );
 
     if (result != VECTOR_SUCCESS)
         return result;
@@ -882,7 +960,13 @@ vector_result_t vector_append(vector_t *vector, const void *value, const size_t 
     }
 
     vector_element_t *element = NULL;
-    vector_result_t result = vector_element_create(value, size, &element);
+    vector_result_t result = vector_element_create(
+        value, 
+        size, 
+        vector->valueCopy,
+        vector->elementValueFree, 
+        &element
+    );
 
     if (result != VECTOR_SUCCESS)
         return result;
@@ -909,7 +993,13 @@ vector_result_t vector_insert(vector_t *vector, const int64_t index, const void 
     }
 
     vector_element_t *element = NULL;
-    vector_result_t createResult = vector_element_create(value, size, &element);
+    vector_result_t createResult = vector_element_create(
+        value, 
+        size, 
+        vector->valueCopy,
+        vector->elementValueFree, 
+        &element
+    );
 
     if (createResult != VECTOR_SUCCESS)
         return createResult;
@@ -957,7 +1047,13 @@ vector_result_t vector_set(vector_t *vector, const int64_t index, const void *va
     if (vector->items[index] == NULL)
     {
         vector_element_t *element = NULL;
-        vector_result_t result = vector_element_create(value, size, &element);
+        vector_result_t result = vector_element_create(
+            value, 
+            size, 
+            vector->valueCopy,
+            vector->elementValueFree, 
+            &element
+        );
 
         if (result == VECTOR_SUCCESS)
             vector->items[index] = element;
@@ -1066,6 +1162,8 @@ vector_result_t vector_clone(vector_t *const vector, vector_t **vectorOut)
         vector->growingStrategy,
         vector->compare,
         vector->sort,
+        vector->valueCopy,
+        vector->elementValueFree,
         vector->print,
         &vectorClone);
 
@@ -1126,6 +1224,8 @@ vector_result_t vector_join(vector_t *const vector1, vector_t *const vector2, ve
         vector1->growingStrategy,
         vector1->compare,
         vector1->sort,
+        vector1->valueCopy,
+        vector1->elementValueFree,
         vector1->print,
         &joinVector);
 
@@ -1311,9 +1411,12 @@ vector_result_t vector_element_free(vector_element_t **element)
     if (element == NULL || *element == NULL)
         return VECTOR_INVALID_PARAMS_ERROR;
 
-    free((*element)->value);
-    (*element)->value = NULL;
-    (*element)->size = 0;
+    // free((*element)->value);
+    // (*element)->value = NULL;
+    vector_element_t* elementPtr = *element;
+
+    elementPtr->valueFree(elementPtr->value, elementPtr->size);
+    elementPtr->size = 0;
 
     free(*element);
     *element = NULL;
