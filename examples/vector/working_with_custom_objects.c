@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <inttypes.h>
 
 #include "vector.h"
 
@@ -20,7 +21,7 @@ vector_result_t print_person(const void *value, size_t size, FILE *stream) {
         person_t* person = (person_t*) value;
         streamPrintResult = fprintf(
             stream,
-            "{ .id=%llu, .name=%s, .surname=%s, .age=%u } => %p",
+            "{ .id=%" PRIu64 ", .name=%s, .surname=%s, .age=%" PRIu8 " } => %p",
             person->id,
             person->name,
             person->surname,
@@ -83,6 +84,11 @@ vector_result_t person_copy(
     size_t size,
     void **valueOut)
 {
+    if (value == NULL) {
+        *valueOut = NULL;
+        return VECTOR_SUCCESS;
+    }
+
     person_t* original = (person_t*) value;
     person_t *copy = (person_t *)malloc(sizeof(person_t));
 
@@ -91,8 +97,22 @@ vector_result_t person_copy(
 
     copy->id = original->id;
     copy->age = original->age;
-    copy->name = (char*) malloc(sizeof(char) * 256);
-    copy->surname = (char*) malloc(sizeof(char) * 256);
+
+    char* nameBuffer = (char*) malloc(sizeof(char) * 256);
+
+    if (nameBuffer == NULL)
+        return VECTOR_ALLOCATION_FAILURE;
+    else
+        copy->name = nameBuffer;
+
+    char* surnameBuffer = (char*) malloc(sizeof(char) * 256);
+
+    if (surnameBuffer == NULL) {
+        free(nameBuffer);
+        return VECTOR_ALLOCATION_FAILURE;
+    }
+    else
+        copy->surname = surnameBuffer;
 
     strncpy(copy->name, original->name, 256);
     strncpy(copy->surname, original->surname, 256);
@@ -105,6 +125,9 @@ vector_result_t person_free(
     void *value,
     size_t size
 ) {
+    if (value == NULL)
+        return VECTOR_SUCCESS;
+
     person_t* person = (person_t*) value;
 
     free(person->name);
@@ -154,8 +177,8 @@ int main(void)
     // adding custom objects
 
     vector_append(people, &personOne, sizeof(personOne));
-
     vector_insert(people, 0, &personTwo, sizeof(personTwo));
+    vector_append(people, NULL, sizeof(NULL));
 
     // finding custom objects
 

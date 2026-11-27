@@ -402,10 +402,8 @@ static vector_result_t vector_element_set(
     {
         if (value == NULL)
         {
-            free(element->value);
+            element->valueFree(element->value, element->size);
 
-            element->value = NULL;
-            element->size = size;
             return VECTOR_SUCCESS;
         }
     }
@@ -435,27 +433,6 @@ static vector_result_t vector_element_clone(
         return VECTOR_INVALID_PARAMS_ERROR;
     if (elementOut == NULL || *elementOut != NULL)
         return VECTOR_INVALID_PARAMS_ERROR;
-
-    // vector_element_t *elementClone = (vector_element_t *)malloc(sizeof(vector_element_t));
-
-    // if (elementClone == NULL)
-    //     return VECTOR_ALLOCATION_FAILURE;
-
-    // elementClone->value = NULL;
-    // elementClone->size = element->size;
-
-    // if (element->value != NULL)
-    // {
-    //     elementClone->value = (void *)malloc(element->size);
-
-    //     if (elementClone->value == NULL)
-    //     {
-    //         free(elementClone);
-    //         return VECTOR_ALLOCATION_FAILURE;
-    //     }
-
-    //     memcpy(elementClone->value, element->value, element->size);
-    // }
 
     vector_element_t* elementClone = NULL;
     vector_result_t createResult = vector_element_create(
@@ -826,8 +803,7 @@ vector_result_t vector_free(vector_t **vector)
         if (element == NULL)
             continue;
 
-        free(element->value);
-        element->value = NULL;
+        element->valueFree(element->value, element->size);
         element->size = 0;
 
         free(element);
@@ -1411,15 +1387,14 @@ vector_result_t vector_element_free(vector_element_t **element)
     if (element == NULL || *element == NULL)
         return VECTOR_INVALID_PARAMS_ERROR;
 
-    // free((*element)->value);
-    // (*element)->value = NULL;
     vector_element_t* elementPtr = *element;
-
-    elementPtr->valueFree(elementPtr->value, elementPtr->size);
-    elementPtr->size = 0;
-
+    vector_result_t valueFreeResult = elementPtr->valueFree(elementPtr->value, elementPtr->size);
+    
     free(*element);
     *element = NULL;
+
+    if (valueFreeResult != VECTOR_SUCCESS)
+        return valueFreeResult;
 
     return VECTOR_SUCCESS;
 }
