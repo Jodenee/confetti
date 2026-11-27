@@ -403,8 +403,8 @@ static vector_result_t vector_element_set(
         if (value == NULL)
         {
             element->valueFree(element->value, element->size);
-            element->size = 0;
             element->value = NULL;
+            element->size = size;
 
             return VECTOR_SUCCESS;
         }
@@ -418,6 +418,7 @@ static vector_result_t vector_element_set(
         if (result != VECTOR_SUCCESS)
             return result;
 
+        element->valueFree(element->value, element->size);
         element->value = copy;
     }
 
@@ -1152,7 +1153,7 @@ vector_result_t vector_clone(vector_t *const vector, vector_t **vectorOut)
         vector_element_t *elementClone = NULL;
         vector_result_t cloneResult = vector_element_clone(element, &elementClone);
 
-        vector->items[i] = elementClone;
+        vectorClone->items[i] = elementClone;
 
         if (cloneResult != VECTOR_SUCCESS)
         {
