@@ -403,6 +403,8 @@ static vector_result_t vector_element_set(
         if (value == NULL)
         {
             element->valueFree(element->value, element->size);
+            element->size = 0;
+            element->value = NULL;
 
             return VECTOR_SUCCESS;
         }
@@ -718,14 +720,11 @@ static vector_result_t default_value_copy(
     return VECTOR_SUCCESS;
 }
 
-static vector_result_t default_element_value_free(
+static void default_element_value_free(
     void *value,
     size_t size)
 {
     free(value);
-    value = NULL;
-
-    return VECTOR_SUCCESS;
 }
 
 #pragma endregion
@@ -804,6 +803,7 @@ vector_result_t vector_free(vector_t **vector)
             continue;
 
         element->valueFree(element->value, element->size);
+        element->value = NULL;
         element->size = 0;
 
         free(element);
@@ -1149,12 +1149,15 @@ vector_result_t vector_clone(vector_t *const vector, vector_t **vectorOut)
     for (int64_t i = 0LL; i < vector->size; i++)
     {
         vector_element_t *element = vector->items[i];
-        vector_result_t insertResult = vector_insert(vectorClone, i, element->value, element->size);
+        vector_element_t *elementClone = NULL;
+        vector_result_t cloneResult = vector_element_clone(element, &elementClone);
 
-        if (insertResult != VECTOR_SUCCESS)
+        vector->items[i] = elementClone;
+
+        if (cloneResult != VECTOR_SUCCESS)
         {
             vector_free(&vectorClone);
-            return insertResult;
+            return cloneResult;
         }
     }
 
@@ -1388,13 +1391,12 @@ vector_result_t vector_element_free(vector_element_t **element)
         return VECTOR_INVALID_PARAMS_ERROR;
 
     vector_element_t* elementPtr = *element;
-    vector_result_t valueFreeResult = elementPtr->valueFree(elementPtr->value, elementPtr->size);
-    
-    free(*element);
-    *element = NULL;
+    elementPtr->valueFree(elementPtr->value, elementPtr->size);
+    elementPtr->value = NULL;
+    elementPtr->size = 0;
 
-    if (valueFreeResult != VECTOR_SUCCESS)
-        return valueFreeResult;
+    free(elementPtr);
+    *element = NULL;
 
     return VECTOR_SUCCESS;
 }

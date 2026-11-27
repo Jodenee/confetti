@@ -221,7 +221,7 @@ typedef vector_result_t (*vector_value_copy_function_t)(
     size_t size,
     void **valueOut);
 
-typedef vector_result_t (*vector_element_value_free_function_t)(
+typedef void (*vector_element_value_free_function_t)(
     void *value,
     size_t size);
 
