@@ -64,9 +64,9 @@ int32_t person_compare(
     if (isEqual)
         return 0;
     else {
-        if (personOne->age > personTwo->age)
+        if (personOne->id > personTwo->id)
             return 1;
-        else if (personOne->age < personTwo->age) 
+        else if (personOne->id < personTwo->id) 
             return -1;
     }
 
@@ -100,14 +100,17 @@ vector_result_t person_copy(
 
     char* nameBuffer = (char*) malloc(sizeof(char) * 256);
 
-    if (nameBuffer == NULL)
+    if (nameBuffer == NULL) {
+        free(copy);
         return VECTOR_ALLOCATION_FAILURE;
+    }
     else
         copy->name = nameBuffer;
 
     char* surnameBuffer = (char*) malloc(sizeof(char) * 256);
 
     if (surnameBuffer == NULL) {
+        free(copy);
         free(nameBuffer);
         return VECTOR_ALLOCATION_FAILURE;
     }
@@ -121,12 +124,12 @@ vector_result_t person_copy(
     return VECTOR_SUCCESS;
 }
 
-vector_result_t person_free(
+void person_free(
     void *value,
     size_t size
 ) {
     if (value == NULL)
-        return VECTOR_SUCCESS;
+        return;
 
     person_t* person = (person_t*) value;
 
@@ -137,7 +140,7 @@ vector_result_t person_free(
     person->surname = NULL;
 
     free(person);
-    return VECTOR_SUCCESS;
+    value = NULL;
 }
 
 int main(void)

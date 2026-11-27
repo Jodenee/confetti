@@ -1153,13 +1153,14 @@ vector_result_t vector_clone(vector_t *const vector, vector_t **vectorOut)
         vector_element_t *elementClone = NULL;
         vector_result_t cloneResult = vector_element_clone(element, &elementClone);
 
-        vectorClone->items[i] = elementClone;
-
         if (cloneResult != VECTOR_SUCCESS)
         {
             vector_free(&vectorClone);
             return cloneResult;
         }
+
+        vectorClone->items[i] = elementClone;
+        vectorClone->size++;
     }
 
     *vectorOut = vectorClone;
