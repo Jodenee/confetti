@@ -39,8 +39,7 @@ If not, see <https://www.gnu.org/licenses/>.
  */
 vector_result_t vector_grow_1_5x(
     int64_t const currentCapacity,
-    int64_t *const newCapacityOut
-);
+    int64_t *const newCapacityOut);
 
 /**
  * @brief Grows the vector capacity by a factor of three.
@@ -59,19 +58,31 @@ vector_result_t vector_grow_1_5x(
  */
 vector_result_t vector_grow_3x(
     int64_t const currentCapacity,
-    int64_t *const newCapacityOut
-);
+    int64_t *const newCapacityOut);
 
 #pragma endregion
 
 #pragma Comparison Functions
 
-
-
 #pragma endregion
 
 #pragma Printing Functions
 
+vector_result_t vector_print_int8(const void *value, size_t size, FILE *stream);
+vector_result_t vector_print_int16(const void *value, size_t size, FILE *stream);
+vector_result_t vector_print_int32(const void *value, size_t size, FILE *stream);
+vector_result_t vector_print_int64(const void *value, size_t size, FILE *stream);
 
+vector_result_t vector_print_uint8(const void *value, size_t size, FILE *stream);
+vector_result_t vector_print_uint16(const void *value, size_t size, FILE *stream);
+vector_result_t vector_print_uint32(const void *value, size_t size, FILE *stream);
+vector_result_t vector_print_uint64(const void *value, size_t size, FILE *stream);
+
+vector_result_t vector_print_float(const void *value, size_t size, FILE *stream);
+vector_result_t vector_print_double(const void *value, size_t size, FILE *stream);
+
+vector_result_t vector_print_string(const void *value, size_t size, FILE *stream);
+
+vector_result_t vector_print_bool(const void *value, size_t size, FILE *stream);
 
 #pragma endregion

@@ -16,7 +16,6 @@ You should have received a copy of the GNU Lesser General Public License along w
 If not, see <https://www.gnu.org/licenses/>.
 */
 
-
 /**
  * @file vector_helpers.h
  * @brief Collection of ready-made helper functions for Confetti vectors.
@@ -42,12 +41,14 @@ If not, see <https://www.gnu.org/licenses/>.
 
 #include "vector_helpers.h"
 
+#include <inttypes.h>
+
 #pragma Growing Strategies
 
 vector_result_t vector_grow_1_5x(
     int64_t const currentCapacity,
-    int64_t *const newCapacityOut
-) {
+    int64_t *const newCapacityOut)
+{
     if (newCapacityOut == NULL)
         return VECTOR_INVALID_PARAMS_ERROR;
     else if (currentCapacity > INT64_MAX - currentCapacity / 2)
@@ -57,15 +58,15 @@ vector_result_t vector_grow_1_5x(
 
     if (newCapacity <= currentCapacity)
         newCapacity = currentCapacity + 1;
-    
+
     *newCapacityOut = newCapacity;
     return VECTOR_SUCCESS;
 }
 
 vector_result_t vector_grow_3x(
     int64_t const currentCapacity,
-    int64_t *const newCapacityOut
-) {
+    int64_t *const newCapacityOut)
+{
     if (newCapacityOut == NULL)
         return VECTOR_INVALID_PARAMS_ERROR;
     else if (currentCapacity > INT64_MAX / 3)
@@ -81,12 +82,260 @@ vector_result_t vector_grow_3x(
 
 #pragma Comparison Functions
 
-
-
 #pragma endregion
 
 #pragma Printing Functions
 
+vector_result_t vector_print_int8(const void *value, size_t size, FILE *stream) {
+    if (stream == NULL)
+        return VECTOR_INVALID_PARAMS_ERROR;
 
+    int streamPrintResult;
+
+    if (value != NULL)
+    {
+        int8_t number = *(int8_t *)value;
+        streamPrintResult = fprintf(stream, "%" PRId8, number);
+    }
+    else
+        streamPrintResult = fprintf(stream, "NULL");
+
+    if (streamPrintResult < 0)
+        return VECTOR_IO_ERROR;
+
+    return VECTOR_SUCCESS;
+}
+
+vector_result_t vector_print_int16(const void *value, size_t size, FILE *stream) {
+    if (stream == NULL)
+        return VECTOR_INVALID_PARAMS_ERROR;
+
+    int streamPrintResult;
+
+    if (value != NULL)
+    {
+        int16_t number = *(int16_t *)value;
+        streamPrintResult = fprintf(stream, "%" PRId16, number);
+    }
+    else
+        streamPrintResult = fprintf(stream, "NULL");
+
+    if (streamPrintResult < 0)
+        return VECTOR_IO_ERROR;
+
+    return VECTOR_SUCCESS;
+}
+
+vector_result_t vector_print_int32(const void *value, size_t size, FILE *stream) {
+    if (stream == NULL)
+        return VECTOR_INVALID_PARAMS_ERROR;
+
+    int streamPrintResult;
+
+    if (value != NULL)
+    {
+        int32_t number = *(int32_t *)value;
+        streamPrintResult = fprintf(stream, "%" PRId32, number);
+    }
+    else
+        streamPrintResult = fprintf(stream, "NULL");
+
+    if (streamPrintResult < 0)
+        return VECTOR_IO_ERROR;
+
+    return VECTOR_SUCCESS;
+}
+
+vector_result_t vector_print_int64(const void *value, size_t size, FILE *stream) {
+    if (stream == NULL)
+        return VECTOR_INVALID_PARAMS_ERROR;
+
+    int streamPrintResult;
+
+    if (value != NULL)
+    {
+        int64_t number = *(int64_t *)value;
+        streamPrintResult = fprintf(stream, "%" PRId64, number);
+    }
+    else
+        streamPrintResult = fprintf(stream, "NULL");
+
+    if (streamPrintResult < 0)
+        return VECTOR_IO_ERROR;
+
+    return VECTOR_SUCCESS;
+}
+
+vector_result_t vector_print_uint8(const void *value, size_t size, FILE *stream) {
+    if (stream == NULL)
+        return VECTOR_INVALID_PARAMS_ERROR;
+
+    int streamPrintResult;
+
+    if (value != NULL)
+    {
+        uint8_t number = *(uint8_t *)value;
+        streamPrintResult = fprintf(stream, "%" PRIu8, number);
+    }
+    else
+        streamPrintResult = fprintf(stream, "NULL");
+
+    if (streamPrintResult < 0)
+        return VECTOR_IO_ERROR;
+
+    return VECTOR_SUCCESS;
+}
+
+vector_result_t vector_print_uint16(const void *value, size_t size, FILE *stream) {
+    if (stream == NULL)
+        return VECTOR_INVALID_PARAMS_ERROR;
+
+    int streamPrintResult;
+
+    if (value != NULL)
+    {
+        uint16_t number = *(uint16_t *)value;
+        streamPrintResult = fprintf(stream, "%" PRIu16, number);
+    }
+    else
+        streamPrintResult = fprintf(stream, "NULL");
+
+    if (streamPrintResult < 0)
+        return VECTOR_IO_ERROR;
+
+    return VECTOR_SUCCESS;
+}
+
+vector_result_t vector_print_uint32(const void *value, size_t size, FILE *stream) {
+    if (stream == NULL)
+        return VECTOR_INVALID_PARAMS_ERROR;
+
+    int streamPrintResult;
+
+    if (value != NULL)
+    {
+        uint32_t number = *(uint32_t *)value;
+        streamPrintResult = fprintf(stream, "%" PRIu32, number);
+    }
+    else
+        streamPrintResult = fprintf(stream, "NULL");
+
+    if (streamPrintResult < 0)
+        return VECTOR_IO_ERROR;
+
+    return VECTOR_SUCCESS;
+}
+
+vector_result_t vector_print_uint64(const void *value, size_t size, FILE *stream) {
+    if (stream == NULL)
+        return VECTOR_INVALID_PARAMS_ERROR;
+
+    int streamPrintResult;
+
+    if (value != NULL)
+    {
+        uint64_t number = *(uint64_t *)value;
+        streamPrintResult = fprintf(stream, "%" PRIu64, number);
+    }
+    else
+        streamPrintResult = fprintf(stream, "NULL");
+
+    if (streamPrintResult < 0)
+        return VECTOR_IO_ERROR;
+
+    return VECTOR_SUCCESS;
+}
+
+vector_result_t vector_print_float(const void *value, size_t size, FILE *stream)
+{
+    if (stream == NULL)
+        return VECTOR_INVALID_PARAMS_ERROR;
+
+    int streamPrintResult;
+
+    if (value != NULL)
+    {
+        float number = *(float *)value;
+        streamPrintResult = fprintf(stream, "%.9g", number);
+    }
+    else
+        streamPrintResult = fprintf(stream, "NULL");
+
+    if (streamPrintResult < 0)
+        return VECTOR_IO_ERROR;
+
+    return VECTOR_SUCCESS;
+}
+
+vector_result_t vector_print_double(const void *value, size_t size, FILE *stream)
+{
+    if (stream == NULL)
+        return VECTOR_INVALID_PARAMS_ERROR;
+
+    int streamPrintResult;
+
+    if (value != NULL)
+    {
+        double number = *(double *)value;
+        streamPrintResult = fprintf(stream, "%.17g", number);
+    }
+    else
+        streamPrintResult = fprintf(stream, "NULL");
+
+    if (streamPrintResult < 0)
+        return VECTOR_IO_ERROR;
+
+    return VECTOR_SUCCESS;
+}
+
+vector_result_t vector_print_string(const void *value, size_t size, FILE *stream)
+{
+    if (stream == NULL)
+        return VECTOR_INVALID_PARAMS_ERROR;
+
+    int streamPrintResult;
+
+    if (value != NULL)
+    {
+        char *string = *(char **)value;
+
+        if (string != NULL)
+            streamPrintResult = fprintf(stream, "\"%s\"", string);
+        else
+            streamPrintResult = fprintf(stream, "NULL");
+    }
+    else
+        streamPrintResult = fprintf(stream, "NULL");
+
+    if (streamPrintResult < 0)
+        return VECTOR_IO_ERROR;
+
+    return VECTOR_SUCCESS;
+}
+
+vector_result_t vector_print_bool(const void *value, size_t size, FILE *stream)
+{
+    if (stream == NULL)
+        return VECTOR_INVALID_PARAMS_ERROR;
+
+    int streamPrintResult;
+
+    if (value != NULL)
+    {
+        bool boolean = *(bool*)value;
+
+        if (boolean)
+            streamPrintResult = fprintf(stream, "true");
+        else
+            streamPrintResult = fprintf(stream, "false");
+    }
+    else
+        streamPrintResult = fprintf(stream, "NULL");
+
+    if (streamPrintResult < 0)
+        return VECTOR_IO_ERROR;
+
+    return VECTOR_SUCCESS;
+}
 
 #pragma endregion
