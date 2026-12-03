@@ -204,7 +204,7 @@ int main(void)
     if (includesResult == VECTOR_SUCCESS)
         fprintf(stdout, "personOne successfully found inside people vector\n\n");
     else
-        fprintf(stderr, "personOne was not successfully find inside people vector %s\n\n", vector_result_to_string(result));
+        fprintf(stderr, "personOne was not successfully find inside people vector %s\n\n", vector_result_to_string(includesResult));
 
     // get a custom object
 
