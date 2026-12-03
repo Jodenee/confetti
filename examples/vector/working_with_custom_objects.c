@@ -17,17 +17,29 @@ typedef struct
 person_t* create_person(uint64_t id, char* name, char* surname, uint8_t age) {
     person_t* person = (person_t*) malloc(sizeof(person_t));
 
+    if (person == NULL)
+        return NULL;
+
     person->id = id;
     person->age = age;
 
-    char* nameBuffer = (char*) malloc(sizeof(char) * MAX_NAME_LENGTH + 1);
+    int nameLength = strlen(name);
+    int surnameLength = strlen(surname);
+
+    if (nameLength > MAX_NAME_LENGTH)
+        nameLength = MAX_NAME_LENGTH;
+
+    if (surnameLength > MAX_NAME_LENGTH)
+        surnameLength = MAX_NAME_LENGTH;
+
+    char* nameBuffer = (char*) malloc(sizeof(char) * nameLength + 1);
 
     if (nameBuffer == NULL) {
         free(person);
         return NULL;
     }
 
-    char* surnameBuffer = (char*) malloc(sizeof(char) * MAX_NAME_LENGTH + 1);
+    char* surnameBuffer = (char*) malloc(sizeof(char) * surnameLength + 1);
 
     if (surnameBuffer == NULL) {
         free(person);
@@ -35,14 +47,11 @@ person_t* create_person(uint64_t id, char* name, char* surname, uint8_t age) {
         return NULL;
     }
 
-    memcpy(nameBuffer, name, sizeof(char) * MAX_NAME_LENGTH);
-    memcpy(surnameBuffer, surname, sizeof(char) * MAX_NAME_LENGTH);
+    memcpy(nameBuffer, name, sizeof(char) * nameLength);
+    memcpy(surnameBuffer, surname, sizeof(char) * surnameLength);
 
-    if (strlen(name) > MAX_NAME_LENGTH)
-        nameBuffer[MAX_NAME_LENGTH] = '\0';
-
-    if (strlen(surname) > MAX_NAME_LENGTH)
-        surnameBuffer[MAX_NAME_LENGTH] = '\0';
+    nameBuffer[nameLength] = '\0';
+    surnameBuffer[surnameLength] = '\0';
 
     person->name = nameBuffer;
     person->surname = surnameBuffer;
@@ -202,18 +211,18 @@ int main(void)
         return EXIT_FAILURE;
     }
 
-    person_t* personOne = create_person(1, "Crusnrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr", "Colven", 25);
+    person_t* personOne = create_person(1, "Crusnr", "Colven", 25);
     person_t* personTwo = create_person(1, "C'venash", "Vishneri", 23);
 
     // adding custom objects
 
-    vector_append(people, personOne, sizeof(personOne));
-    vector_insert(people, 0, personTwo, sizeof(personTwo));
+    vector_append(people, personOne, sizeof(person_t));
+    vector_insert(people, 0, personTwo, sizeof(person_t));
     vector_append(people, NULL, sizeof(NULL));
 
     // finding custom objects
 
-    vector_result_t includesResult = vector_includes(people, personOne, sizeof(personOne));
+    vector_result_t includesResult = vector_includes(people, personOne, sizeof(person_t));
 
     if (includesResult == VECTOR_SUCCESS)
         fprintf(stdout, "personOne successfully found inside people vector\n", result);
