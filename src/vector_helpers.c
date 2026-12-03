@@ -90,13 +90,14 @@ vector_result_t vector_print_int8(const void *value, size_t size, FILE *stream)
 {
     if (stream == NULL)
         return VECTOR_INVALID_PARAMS_ERROR;
-    else if (size != sizeof(int8_t))
-        return VECTOR_INVALID_PARAMS_ERROR;
 
     int streamPrintResult;
 
     if (value != NULL)
     {
+        if (size != sizeof(int8_t))
+            return VECTOR_INVALID_PARAMS_ERROR;
+
         const int8_t number = *(const int8_t *)value;
         streamPrintResult = fprintf(stream, "%" PRId8, number);
     }
@@ -113,13 +114,14 @@ vector_result_t vector_print_int16(const void *value, size_t size, FILE *stream)
 {
     if (stream == NULL)
         return VECTOR_INVALID_PARAMS_ERROR;
-    else if (size != sizeof(int16_t))
-        return VECTOR_INVALID_PARAMS_ERROR;
 
     int streamPrintResult;
 
     if (value != NULL)
     {
+        if (size != sizeof(int16_t))
+            return VECTOR_INVALID_PARAMS_ERROR;
+
         const int16_t number = *(const int16_t *)value;
         streamPrintResult = fprintf(stream, "%" PRId16, number);
     }
@@ -136,13 +138,14 @@ vector_result_t vector_print_int32(const void *value, size_t size, FILE *stream)
 {
     if (stream == NULL)
         return VECTOR_INVALID_PARAMS_ERROR;
-    else if (size != sizeof(int32_t))
-        return VECTOR_INVALID_PARAMS_ERROR;
 
     int streamPrintResult;
 
     if (value != NULL)
     {
+        if (size != sizeof(int32_t))
+            return VECTOR_INVALID_PARAMS_ERROR;
+
         const int32_t number = *(const int32_t *)value;
         streamPrintResult = fprintf(stream, "%" PRId32, number);
     }
@@ -159,13 +162,14 @@ vector_result_t vector_print_int64(const void *value, size_t size, FILE *stream)
 {
     if (stream == NULL)
         return VECTOR_INVALID_PARAMS_ERROR;
-    else if (size != sizeof(int64_t))
-        return VECTOR_INVALID_PARAMS_ERROR;
 
     int streamPrintResult;
 
     if (value != NULL)
     {
+        if (size != sizeof(int64_t))
+            return VECTOR_INVALID_PARAMS_ERROR;
+
         const int64_t number = *(const int64_t *)value;
         streamPrintResult = fprintf(stream, "%" PRId64, number);
     }
@@ -182,13 +186,14 @@ vector_result_t vector_print_uint8(const void *value, size_t size, FILE *stream)
 {
     if (stream == NULL)
         return VECTOR_INVALID_PARAMS_ERROR;
-    else if (size != sizeof(uint8_t))
-        return VECTOR_INVALID_PARAMS_ERROR;
 
     int streamPrintResult;
 
     if (value != NULL)
     {
+        if (size != sizeof(uint8_t))
+            return VECTOR_INVALID_PARAMS_ERROR;
+
         const uint8_t number = *(const uint8_t *)value;
         streamPrintResult = fprintf(stream, "%" PRIu8, number);
     }
@@ -205,13 +210,14 @@ vector_result_t vector_print_uint16(const void *value, size_t size, FILE *stream
 {
     if (stream == NULL)
         return VECTOR_INVALID_PARAMS_ERROR;
-    else if (size != sizeof(uint16_t))
-        return VECTOR_INVALID_PARAMS_ERROR;
 
     int streamPrintResult;
 
     if (value != NULL)
     {
+        if (size != sizeof(uint16_t))
+            return VECTOR_INVALID_PARAMS_ERROR;
+
         const uint16_t number = *(const uint16_t *)value;
         streamPrintResult = fprintf(stream, "%" PRIu16, number);
     }
@@ -228,13 +234,14 @@ vector_result_t vector_print_uint32(const void *value, size_t size, FILE *stream
 {
     if (stream == NULL)
         return VECTOR_INVALID_PARAMS_ERROR;
-    else if (size != sizeof(uint32_t))
-        return VECTOR_INVALID_PARAMS_ERROR;
 
     int streamPrintResult;
 
     if (value != NULL)
     {
+        if (size != sizeof(uint32_t))
+            return VECTOR_INVALID_PARAMS_ERROR;
+
         const uint32_t number = *(const uint32_t *)value;
         streamPrintResult = fprintf(stream, "%" PRIu32, number);
     }
@@ -251,13 +258,14 @@ vector_result_t vector_print_uint64(const void *value, size_t size, FILE *stream
 {
     if (stream == NULL)
         return VECTOR_INVALID_PARAMS_ERROR;
-    else if (size != sizeof(uint64_t))
-        return VECTOR_INVALID_PARAMS_ERROR;
 
     int streamPrintResult;
 
     if (value != NULL)
     {
+        if (size != sizeof(uint64_t))
+            return VECTOR_INVALID_PARAMS_ERROR;
+
         const uint64_t number = *(const uint64_t *)value;
         streamPrintResult = fprintf(stream, "%" PRIu64, number);
     }
@@ -274,13 +282,14 @@ vector_result_t vector_print_float(const void *value, size_t size, FILE *stream)
 {
     if (stream == NULL)
         return VECTOR_INVALID_PARAMS_ERROR;
-    else if (size != sizeof(float))
-        return VECTOR_INVALID_PARAMS_ERROR;
 
     int streamPrintResult;
 
     if (value != NULL)
     {
+        if (size != sizeof(float))
+            return VECTOR_INVALID_PARAMS_ERROR;
+
         const float number = *(const float *)value;
         streamPrintResult = fprintf(stream, "%.9g", number);
     }
@@ -297,13 +306,14 @@ vector_result_t vector_print_double(const void *value, size_t size, FILE *stream
 {
     if (stream == NULL)
         return VECTOR_INVALID_PARAMS_ERROR;
-    else if (size != sizeof(double))
-        return VECTOR_INVALID_PARAMS_ERROR;
 
     int streamPrintResult;
 
     if (value != NULL)
     {
+        if (size != sizeof(double))
+            return VECTOR_INVALID_PARAMS_ERROR;
+
         const double number = *(const double *)value;
         streamPrintResult = fprintf(stream, "%.17g", number);
     }
@@ -320,14 +330,15 @@ vector_result_t vector_print_string(const void *value, size_t size, FILE *stream
 {
     if (stream == NULL)
         return VECTOR_INVALID_PARAMS_ERROR;
-    else if (size != sizeof(char *))
-        return VECTOR_INVALID_PARAMS_ERROR;
 
     int streamPrintResult;
 
     if (value != NULL)
     {
-        const char *string = *(const char **)value;
+        if (size != sizeof(char *))
+            return VECTOR_INVALID_PARAMS_ERROR;
+
+        const char *string = *(char *const *)value;
 
         if (string != NULL)
             streamPrintResult = fprintf(stream, "\"%s\"", string);
@@ -347,13 +358,14 @@ vector_result_t vector_print_bool(const void *value, size_t size, FILE *stream)
 {
     if (stream == NULL)
         return VECTOR_INVALID_PARAMS_ERROR;
-    else if (size != sizeof(bool))
-        return VECTOR_INVALID_PARAMS_ERROR;
 
     int streamPrintResult;
 
     if (value != NULL)
     {
+        if (size != sizeof(bool))
+            return VECTOR_INVALID_PARAMS_ERROR;
+
         const bool boolean = *(const bool *)value;
 
         if (boolean)
