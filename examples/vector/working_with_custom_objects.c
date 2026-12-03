@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <inttypes.h>
+#include <string.h>
 
 #include "vector.h"
 
@@ -121,12 +122,6 @@ int32_t person_compare(
             return -1;
     }
 
-    if (dataOneSize < dataTwoSize)
-        return -1;
-
-    if (dataOneSize > dataTwoSize)
-        return 1;
-
     return 0;
 }
 
@@ -148,6 +143,9 @@ vector_result_t person_copy(
         original->surname,
         original->age);
 
+    if (copy == NULL)
+        return VECTOR_ALLOCATION_FAILURE;
+
     *valueOut = copy;
     return VECTOR_SUCCESS;
 }
@@ -168,7 +166,6 @@ void person_free(
     person->surname = NULL;
 
     free(person);
-    value = NULL;
 }
 
 int main(void)
@@ -187,7 +184,7 @@ int main(void)
 
     if (result != VECTOR_SUCCESS)
     {
-        fprintf(stderr, "Failed to create vector: %d\n", result);
+        fprintf(stderr, "Failed to create vector: %s\n", vector_result_to_string(result));
         return EXIT_FAILURE;
     }
 
@@ -205,9 +202,9 @@ int main(void)
     vector_result_t includesResult = vector_includes(people, personOne, sizeof(person_t));
 
     if (includesResult == VECTOR_SUCCESS)
-        fprintf(stdout, "personOne successfully found inside people vector\n\n", result);
+        fprintf(stdout, "personOne successfully found inside people vector\n\n");
     else
-        fprintf(stderr, "personOne was not successfully find inside people vector\n\n", result);
+        fprintf(stderr, "personOne was not successfully find inside people vector %s\n\n", vector_result_to_string(result));
 
     // get a custom object
 
@@ -216,7 +213,7 @@ int main(void)
 
     person_t *personOneClone = (person_t *)element->value;
 
-    fprintf(stdout, "Retrieved personOne from vector:\n");
+    fprintf(stdout, "Retrieved person from vector:\n");
     print_person(personOneClone, element->size, stdout);
     fprintf(stdout, "\n\n");
 
