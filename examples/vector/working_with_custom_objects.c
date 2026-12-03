@@ -9,13 +9,14 @@
 typedef struct
 {
     uint64_t id;
-    char* name;
-    char* surname;
+    char *name;
+    char *surname;
     uint8_t age;
 } person_t;
 
-person_t* create_person(uint64_t id, char* name, char* surname, uint8_t age) {
-    person_t* person = (person_t*) malloc(sizeof(person_t));
+person_t *create_person(uint64_t id, char *name, char *surname, uint8_t age)
+{
+    person_t *person = (person_t *)malloc(sizeof(person_t));
 
     if (person == NULL)
         return NULL;
@@ -23,8 +24,8 @@ person_t* create_person(uint64_t id, char* name, char* surname, uint8_t age) {
     person->id = id;
     person->age = age;
 
-    int nameLength = strlen(name);
-    int surnameLength = strlen(surname);
+    size_t nameLength = strlen(name);
+    size_t surnameLength = strlen(surname);
 
     if (nameLength > MAX_NAME_LENGTH)
         nameLength = MAX_NAME_LENGTH;
@@ -32,16 +33,18 @@ person_t* create_person(uint64_t id, char* name, char* surname, uint8_t age) {
     if (surnameLength > MAX_NAME_LENGTH)
         surnameLength = MAX_NAME_LENGTH;
 
-    char* nameBuffer = (char*) malloc(sizeof(char) * nameLength + 1);
+    char *nameBuffer = (char *)malloc(sizeof(char) * nameLength + 1);
 
-    if (nameBuffer == NULL) {
+    if (nameBuffer == NULL)
+    {
         free(person);
         return NULL;
     }
 
-    char* surnameBuffer = (char*) malloc(sizeof(char) * surnameLength + 1);
+    char *surnameBuffer = (char *)malloc(sizeof(char) * surnameLength + 1);
 
-    if (surnameBuffer == NULL) {
+    if (surnameBuffer == NULL)
+    {
         free(person);
         free(nameBuffer);
         return NULL;
@@ -59,24 +62,24 @@ person_t* create_person(uint64_t id, char* name, char* surname, uint8_t age) {
     return person;
 }
 
-vector_result_t print_person(const void *value, size_t size, FILE *stream) {
+vector_result_t print_person(const void *value, size_t size, FILE *stream)
+{
     int streamPrintResult;
 
     if (value == NULL)
         streamPrintResult = fprintf(stream, "NULL");
-    else {
-        person_t* person = (person_t*) value;
+    else
+    {
+        person_t *person = (person_t *)value;
         streamPrintResult = fprintf(
             stream,
-            "{ .id=%" PRIu64 ", .name=%s, .surname=%s, .age=%" PRIu8 " }", 
+            "{ .id=%" PRIu64 ", .name=%s, .surname=%s, .age=%" PRIu8 " }",
             person->id,
             person->name,
             person->surname,
-            person->age,
-            person
-        );
+            person->age);
     }
-        
+
     if (streamPrintResult < 0)
         return VECTOR_IO_ERROR;
 
@@ -87,8 +90,8 @@ int32_t person_compare(
     const void *const dataOne,
     const void *const dataTwo,
     const size_t dataOneSize,
-    const size_t dataTwoSize
-) {
+    const size_t dataTwoSize)
+{
     if (dataOne == NULL && dataTwo == NULL)
         return 0;
 
@@ -103,17 +106,18 @@ int32_t person_compare(
     else if (dataOneSize < dataTwoSize)
         return -1;
 
-    const person_t *const personOne = (const person_t *const) dataOne;
-    const person_t *const personTwo = (const person_t *const) dataTwo;
+    const person_t *const personOne = (const person_t *const)dataOne;
+    const person_t *const personTwo = (const person_t *const)dataTwo;
 
     bool isEqual = personOne->id == personTwo->id;
 
     if (isEqual)
         return 0;
-    else {
+    else
+    {
         if (personOne->id > personTwo->id)
             return 1;
-        else if (personOne->id < personTwo->id) 
+        else if (personOne->id < personTwo->id)
             return -1;
     }
 
@@ -131,41 +135,18 @@ vector_result_t person_copy(
     size_t size,
     void **valueOut)
 {
-    if (value == NULL) {
+    if (value == NULL)
+    {
         *valueOut = NULL;
         return VECTOR_SUCCESS;
     }
 
-    person_t* original = (person_t*) value;
-    person_t *copy = (person_t *)malloc(sizeof(person_t));
-
-    if (copy == NULL)
-        return VECTOR_ALLOCATION_FAILURE;
-
-    copy->id = original->id;
-    copy->age = original->age;
-
-    char* nameBuffer = (char*) malloc(sizeof(char) * 256);
-
-    if (nameBuffer == NULL) {
-        free(copy);
-        return VECTOR_ALLOCATION_FAILURE;
-    }
-    else
-        copy->name = nameBuffer;
-
-    char* surnameBuffer = (char*) malloc(sizeof(char) * 256);
-
-    if (surnameBuffer == NULL) {
-        free(copy);
-        free(nameBuffer);
-        return VECTOR_ALLOCATION_FAILURE;
-    }
-    else
-        copy->surname = surnameBuffer;
-
-    strncpy(copy->name, original->name, 256);
-    strncpy(copy->surname, original->surname, 256);
+    person_t *original = (person_t *)value;
+    person_t *copy = create_person(
+        original->id,
+        original->name,
+        original->surname,
+        original->age);
 
     *valueOut = copy;
     return VECTOR_SUCCESS;
@@ -173,12 +154,12 @@ vector_result_t person_copy(
 
 void person_free(
     void *value,
-    size_t size
-) {
+    size_t size)
+{
     if (value == NULL)
         return;
 
-    person_t* person = (person_t*) value;
+    person_t *person = (person_t *)value;
 
     free(person->name);
     free(person->surname);
@@ -197,13 +178,12 @@ int main(void)
     vector_result_t result = vector_create(
         DEFAULT_VECTOR_CAPACITY,
         NULL,
-        person_compare, 
+        person_compare,
         NULL,
         person_copy,
         person_free,
         print_person,
-        &people
-    );
+        &people);
 
     if (result != VECTOR_SUCCESS)
     {
@@ -211,8 +191,8 @@ int main(void)
         return EXIT_FAILURE;
     }
 
-    person_t* personOne = create_person(1, "Crusnr", "Colven", 25);
-    person_t* personTwo = create_person(1, "C'venash", "Vishneri", 23);
+    person_t *personOne = create_person(1, "Crusnr", "Colven", 25);
+    person_t *personTwo = create_person(2, "C'venash", "Vishneri", 23);
 
     // adding custom objects
 
@@ -225,33 +205,35 @@ int main(void)
     vector_result_t includesResult = vector_includes(people, personOne, sizeof(person_t));
 
     if (includesResult == VECTOR_SUCCESS)
-        fprintf(stdout, "personOne successfully found inside people vector\n", result);
+        fprintf(stdout, "personOne successfully found inside people vector\n\n", result);
     else
-        fprintf(stderr, "personOne was not successfully find inside people vector\n", result);
+        fprintf(stderr, "personOne was not successfully find inside people vector\n\n", result);
 
     // get a custom object
 
-    vector_element_t* element = NULL;
+    vector_element_t *element = NULL;
     vector_get(people, 0, &element);
 
-    person_t* personOneClone = (person_t*) element->value;
+    person_t *personOneClone = (person_t *)element->value;
 
-    fprintf(stdout, "Retrieved personOneClone value from vector:\n");
+    fprintf(stdout, "Retrieved personOne from vector:\n");
     print_person(personOneClone, element->size, stdout);
-    fprintf(stdout, "\n");
+    fprintf(stdout, "\n\n");
 
     vector_element_free(&element);
 
     // sorting and printing custom objects
 
-    fprintf(stdout, "Unsorted vector:\n");
+    fprintf(stdout, "Unsorted vector\n");
     vector_print(people, stdout);
+    fprintf(stdout, "\n");
 
-    fprintf(stdout, "Sorted vector ascending:\n");
+    fprintf(stdout, "Sorted vector ascending\n");
     vector_sort(people, true);
     vector_print(people, stdout);
+    fprintf(stdout, "\n");
 
-    fprintf(stdout, "Sorted vector descending:\n");
+    fprintf(stdout, "Sorted vector descending\n");
     vector_sort(people, false);
     vector_print(people, stdout);
 
