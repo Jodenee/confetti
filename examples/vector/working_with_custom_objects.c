@@ -211,10 +211,10 @@ int main(void)
     vector_element_t *element = NULL;
     vector_get(people, 0, &element);
 
-    person_t *personOneClone = (person_t *)element->value;
+    person_t *personClone = (person_t *)element->value;
 
     fprintf(stdout, "Retrieved person from vector:\n");
-    print_person(personOneClone, element->size, stdout);
+    print_person(personClone, element->size, stdout);
     fprintf(stdout, "\n\n");
 
     vector_element_free(&element);
