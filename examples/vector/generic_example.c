@@ -7,14 +7,7 @@ int main(void)
     char exitWord[] = "EXIT";
     vector_t *words = NULL;
 
-    vector_result_t result = vector_create(
-        DEFAULT_VECTOR_CAPACITY,
-        NULL,
-        NULL,
-        NULL,
-        NULL,
-        &words
-    );
+    vector_result_t result = vector_create_default(&words);
 
     if (result != VECTOR_SUCCESS)
     {

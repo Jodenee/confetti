@@ -21,7 +21,7 @@ vector_result_t print_person(const void *value, size_t size, FILE *stream) {
         person_t* person = (person_t*) value;
         streamPrintResult = fprintf(
             stream,
-            "{ .id=%" PRIu64 ", .name=%s, .surname=%s, .age=%" PRIu8 " } => %p",
+            "{ .id=%" PRIu64 ", .name=%s, .surname=%s, .age=%" PRIu8 " }", 
             person->id,
             person->name,
             person->surname,
@@ -197,26 +197,22 @@ int main(void)
     vector_element_t* element = NULL;
     vector_result_t getResult = vector_get(people, 0, &element);
 
-    person_t* personOneClone = (person_t*) element->value;    
+    person_t* personOneClone = (person_t*) element->value;
 
-    fprintf(
-        stdout, 
-        "retrieved personOne from vector: { .id=%llu, .name=%s, .surname=%s, .age=%u }\n", 
-        personOneClone->id,
-        personOneClone->name,
-        personOneClone->surname,
-        personOneClone->age
-    );
+    print_person(personOneClone, sizeof(personOneClone), stdout);
+    fprintf(stdout, "\n");
 
+    fprintf(stdout, "Retrieved personOneClone value from vector:\n");
     vector_print(people, NULL);
-
     vector_element_free(&element);
 
     // sorting and printing custom objects
 
+    fprintf(stdout, "Sorted vector ascending:\n");
     vector_sort(people, true);
     vector_print(people, stdout);
 
+    fprintf(stdout, "Sorted vector descending:\n");
     vector_sort(people, false);
     vector_print(people, stdout);
 

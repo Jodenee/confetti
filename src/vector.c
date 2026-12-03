@@ -418,7 +418,8 @@ static vector_result_t vector_element_set(
         if (result != VECTOR_SUCCESS)
             return result;
 
-        element->valueFree(element->value, element->size);
+        if (element->value != NULL)
+            element->valueFree(element->value, element->size);
         element->value = copy;
     }
 
@@ -725,6 +726,9 @@ static void default_element_value_free(
     void *value,
     size_t size)
 {
+    if (value == NULL)
+        return;
+
     free(value);
 }
 
@@ -803,7 +807,8 @@ vector_result_t vector_free(vector_t **vector)
         if (element == NULL)
             continue;
 
-        element->valueFree(element->value, element->size);
+        if (element->value != NULL)
+            element->valueFree(element->value, element->size);
         element->value = NULL;
         element->size = 0;
 
@@ -1393,7 +1398,9 @@ vector_result_t vector_element_free(vector_element_t **element)
         return VECTOR_INVALID_PARAMS_ERROR;
 
     vector_element_t* elementPtr = *element;
-    elementPtr->valueFree(elementPtr->value, elementPtr->size);
+
+    if (elementPtr->value != NULL)
+        elementPtr->valueFree(elementPtr->value, elementPtr->size);
     elementPtr->value = NULL;
     elementPtr->size = 0;
 
