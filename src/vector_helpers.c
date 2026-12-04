@@ -40,12 +40,10 @@ If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include "vector_helpers.h"
-#include <inttypes.h>
-#include <math.h>
 
-#define COMPARISION_EQUAL 0
-#define COMPARISION_MORE 1
-#define COMPARISION_LESS -1
+#define COMPARISON_EQUAL 0
+#define COMPARISON_MORE 1
+#define COMPARISON_LESS -1
 
 #pragma Growing Strategies
 
@@ -61,7 +59,7 @@ vector_result_t vector_grow_1_5x(
     int64_t newCapacity = currentCapacity + currentCapacity / 2;
 
     if (newCapacity <= currentCapacity)
-        newCapacity = currentCapacity + COMPARISION_MORE;
+        newCapacity = currentCapacity + 1;
 
     *newCapacityOut = newCapacity;
     return VECTOR_SUCCESS;
@@ -95,21 +93,21 @@ int32_t vector_compare_int8(
 )
 {
     if (dataOne == NULL && dataTwo == NULL)
-        return COMPARISION_EQUAL;
+        return COMPARISON_EQUAL;
 
     if (dataOne == NULL)
-        return COMPARISION_LESS;
+        return COMPARISON_LESS;
 
     if (dataTwo == NULL)
-        return COMPARISION_MORE;
+        return COMPARISON_MORE;
 
     const int8_t intOne = *(const int8_t *)dataOne;
     const int8_t intTwo = *(const int8_t *)dataTwo;
 
     if (intOne == intTwo)
-        return COMPARISION_EQUAL;
+        return COMPARISON_EQUAL;
 
-    return intOne < intTwo ? COMPARISION_LESS : COMPARISION_MORE;
+    return intOne < intTwo ? COMPARISON_LESS : COMPARISON_MORE;
 }
 
 int32_t vector_compare_int16(
@@ -120,21 +118,21 @@ int32_t vector_compare_int16(
 )
 {
     if (dataOne == NULL && dataTwo == NULL)
-        return COMPARISION_EQUAL;
+        return COMPARISON_EQUAL;
 
     if (dataOne == NULL)
-        return COMPARISION_LESS;
+        return COMPARISON_LESS;
 
     if (dataTwo == NULL)
-        return COMPARISION_MORE;
+        return COMPARISON_MORE;
 
     const int16_t intOne = *(const int16_t *)dataOne;
     const int16_t intTwo = *(const int16_t *)dataTwo;
 
     if (intOne == intTwo)
-        return COMPARISION_EQUAL;
+        return COMPARISON_EQUAL;
 
-    return intOne < intTwo ? COMPARISION_LESS : COMPARISION_MORE;
+    return intOne < intTwo ? COMPARISON_LESS : COMPARISON_MORE;
 }
 
 int32_t vector_compare_int32(
@@ -145,21 +143,21 @@ int32_t vector_compare_int32(
 )
 {
     if (dataOne == NULL && dataTwo == NULL)
-        return COMPARISION_EQUAL;
+        return COMPARISON_EQUAL;
 
     if (dataOne == NULL)
-        return COMPARISION_LESS;
+        return COMPARISON_LESS;
 
     if (dataTwo == NULL)
-        return COMPARISION_MORE;
+        return COMPARISON_MORE;
 
     const int32_t intOne = *(const int32_t *)dataOne;
     const int32_t intTwo = *(const int32_t *)dataTwo;
 
     if (intOne == intTwo)
-        return COMPARISION_EQUAL;
+        return COMPARISON_EQUAL;
 
-    return intOne < intTwo ? COMPARISION_LESS : COMPARISION_MORE;
+    return intOne < intTwo ? COMPARISON_LESS : COMPARISON_MORE;
 }
 
 int32_t vector_compare_int64(
@@ -170,21 +168,21 @@ int32_t vector_compare_int64(
 )
 {
     if (dataOne == NULL && dataTwo == NULL)
-        return COMPARISION_EQUAL;
+        return COMPARISON_EQUAL;
 
     if (dataOne == NULL)
-        return COMPARISION_LESS;
+        return COMPARISON_LESS;
 
     if (dataTwo == NULL)
-        return COMPARISION_MORE;
+        return COMPARISON_MORE;
 
     const int64_t intOne = *(const int64_t *)dataOne;
     const int64_t intTwo = *(const int64_t *)dataTwo;
 
     if (intOne == intTwo)
-        return COMPARISION_EQUAL;
+        return COMPARISON_EQUAL;
 
-    return intOne < intTwo ? COMPARISION_LESS : COMPARISION_MORE;
+    return intOne < intTwo ? COMPARISON_LESS : COMPARISON_MORE;
 }
 
 
@@ -196,21 +194,21 @@ int32_t vector_compare_uint8(
 )
 {
     if (dataOne == NULL && dataTwo == NULL)
-        return COMPARISION_EQUAL;
+        return COMPARISON_EQUAL;
 
     if (dataOne == NULL)
-        return COMPARISION_LESS;
+        return COMPARISON_LESS;
 
     if (dataTwo == NULL)
-        return COMPARISION_MORE;
+        return COMPARISON_MORE;
 
     const uint8_t uintOne = *(const uint8_t *)dataOne;
     const uint8_t uintTwo = *(const uint8_t *)dataTwo;
 
     if (uintOne == uintTwo)
-        return COMPARISION_EQUAL;
+        return COMPARISON_EQUAL;
 
-    return uintOne < uintTwo ? COMPARISION_LESS : COMPARISION_MORE;
+    return uintOne < uintTwo ? COMPARISON_LESS : COMPARISON_MORE;
 }
 
 int32_t vector_compare_uint16(
@@ -221,21 +219,21 @@ int32_t vector_compare_uint16(
 )
 {
     if (dataOne == NULL && dataTwo == NULL)
-        return COMPARISION_EQUAL;
+        return COMPARISON_EQUAL;
 
     if (dataOne == NULL)
-        return COMPARISION_LESS;
+        return COMPARISON_LESS;
 
     if (dataTwo == NULL)
-        return COMPARISION_MORE;
+        return COMPARISON_MORE;
 
     const uint16_t uintOne = *(const uint16_t *)dataOne;
     const uint16_t uintTwo = *(const uint16_t *)dataTwo;
 
     if (uintOne == uintTwo)
-        return COMPARISION_EQUAL;
+        return COMPARISON_EQUAL;
 
-    return uintOne < uintTwo ? COMPARISION_LESS : COMPARISION_MORE;
+    return uintOne < uintTwo ? COMPARISON_LESS : COMPARISON_MORE;
 }
 
 int32_t vector_compare_uint32(
@@ -246,21 +244,21 @@ int32_t vector_compare_uint32(
 )
 {
     if (dataOne == NULL && dataTwo == NULL)
-        return COMPARISION_EQUAL;
+        return COMPARISON_EQUAL;
 
     if (dataOne == NULL)
-        return COMPARISION_LESS;
+        return COMPARISON_LESS;
 
     if (dataTwo == NULL)
-        return COMPARISION_MORE;
+        return COMPARISON_MORE;
 
     const uint32_t uintOne = *(const uint32_t *)dataOne;
     const uint32_t uintTwo = *(const uint32_t *)dataTwo;
 
     if (uintOne == uintTwo)
-        return COMPARISION_EQUAL;
+        return COMPARISON_EQUAL;
 
-    return uintOne < uintTwo ? COMPARISION_LESS : COMPARISION_MORE;
+    return uintOne < uintTwo ? COMPARISON_LESS : COMPARISON_MORE;
 }
 
 int32_t vector_compare_uint64(
@@ -271,21 +269,21 @@ int32_t vector_compare_uint64(
 )
 {
     if (dataOne == NULL && dataTwo == NULL)
-        return COMPARISION_EQUAL;
+        return COMPARISON_EQUAL;
 
     if (dataOne == NULL)
-        return COMPARISION_LESS;
+        return COMPARISON_LESS;
 
     if (dataTwo == NULL)
-        return COMPARISION_MORE;
+        return COMPARISON_MORE;
 
     const uint64_t uintOne = *(const uint64_t *)dataOne;
     const uint64_t uintTwo = *(const uint64_t *)dataTwo;
 
     if (uintOne == uintTwo)
-        return COMPARISION_EQUAL;
+        return COMPARISON_EQUAL;
 
-    return uintOne < uintTwo ? COMPARISION_LESS : COMPARISION_MORE;
+    return uintOne < uintTwo ? COMPARISON_LESS : COMPARISON_MORE;
 }
 
 
@@ -297,13 +295,13 @@ int32_t vector_compare_float(
 )
 {
     if (dataOne == NULL && dataTwo == NULL)
-        return COMPARISION_EQUAL;
+        return COMPARISON_EQUAL;
 
     if (dataOne == NULL)
-        return COMPARISION_LESS;
+        return COMPARISON_LESS;
 
     if (dataTwo == NULL)
-        return COMPARISION_MORE;
+        return COMPARISON_MORE;
 
     const float floatOne = *(const float *)dataOne;
     const float floatTwo = *(const float *)dataTwo;
@@ -312,18 +310,18 @@ int32_t vector_compare_float(
     const bool floatTwoIsNaN = isnan(floatTwo);
 
     if (floatOneIsNaN && floatTwoIsNaN)
-        return COMPARISION_EQUAL;
+        return COMPARISON_EQUAL;
 
     if (floatOneIsNaN)
-        return COMPARISION_LESS;
+        return COMPARISON_LESS;
 
     if (floatTwoIsNaN)
-        return COMPARISION_MORE;
+        return COMPARISON_MORE;
 
     if (floatOne == floatTwo)
-        return COMPARISION_EQUAL;
+        return COMPARISON_EQUAL;
 
-    return floatOne < floatTwo ? COMPARISION_LESS : COMPARISION_MORE;
+    return floatOne < floatTwo ? COMPARISON_LESS : COMPARISON_MORE;
 }
 
 int32_t vector_compare_double(
@@ -334,13 +332,13 @@ int32_t vector_compare_double(
 )
 {
     if (dataOne == NULL && dataTwo == NULL)
-        return COMPARISION_EQUAL;
+        return COMPARISON_EQUAL;
 
     if (dataOne == NULL)
-        return COMPARISION_LESS;
+        return COMPARISON_LESS;
 
     if (dataTwo == NULL)
-        return COMPARISION_MORE;
+        return COMPARISON_MORE;
 
     const double doubleOne = *(const double *)dataOne;
     const double doubleTwo = *(const double *)dataTwo;
@@ -349,18 +347,18 @@ int32_t vector_compare_double(
     const bool doubleTwoIsNaN = isnan(doubleTwo);
 
     if (doubleOneIsNaN && doubleTwoIsNaN)
-        return COMPARISION_EQUAL;
+        return COMPARISON_EQUAL;
 
     if (doubleOneIsNaN)
-        return COMPARISION_LESS;
+        return COMPARISON_LESS;
 
     if (doubleTwoIsNaN)
-        return COMPARISION_MORE;
+        return COMPARISON_MORE;
 
     if (doubleOne == doubleTwo)
-        return COMPARISION_EQUAL;
+        return COMPARISON_EQUAL;
 
-    return doubleOne < doubleTwo ? COMPARISION_LESS : COMPARISION_MORE;
+    return doubleOne < doubleTwo ? COMPARISON_LESS : COMPARISON_MORE;
 }
 
 int32_t vector_compare_string(
@@ -371,13 +369,13 @@ int32_t vector_compare_string(
 )
 {
     if (dataOne == NULL && dataTwo == NULL)
-        return COMPARISION_EQUAL;
+        return COMPARISON_EQUAL;
 
     if (dataOne == NULL)
-        return COMPARISION_LESS;
+        return COMPARISON_LESS;
 
     if (dataTwo == NULL)
-        return COMPARISION_MORE;
+        return COMPARISON_MORE;
 
     const char *stringOne = (const char *)dataOne;
     const char *stringTwo = (const char *)dataTwo;
@@ -385,9 +383,9 @@ int32_t vector_compare_string(
     const int result = strcmp(stringOne, stringTwo);
 
     if (result == 0)
-        return COMPARISION_EQUAL;
+        return COMPARISON_EQUAL;
 
-    return result < 0 ? COMPARISION_LESS : COMPARISION_MORE;
+    return result < 0 ? COMPARISON_LESS : COMPARISON_MORE;
 }
 
 int32_t vector_compare_bool(
@@ -398,21 +396,21 @@ int32_t vector_compare_bool(
 )
 {
     if (dataOne == NULL && dataTwo == NULL)
-        return COMPARISION_EQUAL;
+        return COMPARISON_EQUAL;
 
     if (dataOne == NULL)
-        return COMPARISION_LESS;
+        return COMPARISON_LESS;
 
     if (dataTwo == NULL)
-        return COMPARISION_MORE;
+        return COMPARISON_MORE;
 
     const bool boolOne = *(const bool *)dataOne;
     const bool boolTwo = *(const bool *)dataTwo;
 
     if (boolOne == boolTwo)
-        return COMPARISION_EQUAL;
+        return COMPARISON_EQUAL;
 
-    return boolOne ? COMPARISION_MORE : COMPARISION_LESS;
+    return boolOne ? COMPARISON_MORE : COMPARISON_LESS;
 }
 
 #pragma endregion

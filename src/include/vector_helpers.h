@@ -18,6 +18,11 @@ If not, see <https://www.gnu.org/licenses/>.
 
 #pragma once
 
+#include <string.h>
+#include <inttypes.h>
+#include <math.h>
+
+#include "confetti_export.h"
 #include "vector.h"
 
 #pragma Growing Strategies
@@ -37,7 +42,7 @@ If not, see <https://www.gnu.org/licenses/>.
  * @return `VECTOR_SIZE_LIMIT_REACHED` if the resulting capacity exceeds
  *         the supported capacity limit or cannot be represented safely.
  */
-vector_result_t vector_grow_1_5x(
+CONFETTI_EXPORT vector_result_t vector_grow_1_5x(
     int64_t const currentCapacity,
     int64_t *const newCapacityOut);
 
@@ -56,7 +61,7 @@ vector_result_t vector_grow_1_5x(
  * @return `VECTOR_SIZE_LIMIT_REACHED` if the resulting capacity exceeds
  *         the supported capacity limit or cannot be represented safely.
  */
-vector_result_t vector_grow_3x(
+CONFETTI_EXPORT vector_result_t vector_grow_3x(
     int64_t const currentCapacity,
     int64_t *const newCapacityOut);
 
@@ -64,42 +69,42 @@ vector_result_t vector_grow_3x(
 
 #pragma Comparison Functions
 
-int32_t vector_compare_int8(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
-int32_t vector_compare_int16(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
-int32_t vector_compare_int32(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
-int32_t vector_compare_int64(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
+CONFETTI_EXPORT int32_t vector_compare_int8(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
+CONFETTI_EXPORT int32_t vector_compare_int16(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
+CONFETTI_EXPORT int32_t vector_compare_int32(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
+CONFETTI_EXPORT int32_t vector_compare_int64(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
 
-int32_t vector_compare_uint8(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
-int32_t vector_compare_uint16(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
-int32_t vector_compare_uint32(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
-int32_t vector_compare_uint64(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
+CONFETTI_EXPORT int32_t vector_compare_uint8(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
+CONFETTI_EXPORT int32_t vector_compare_uint16(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
+CONFETTI_EXPORT int32_t vector_compare_uint32(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
+CONFETTI_EXPORT int32_t vector_compare_uint64(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
 
-int32_t vector_compare_float(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
-int32_t vector_compare_double(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
+CONFETTI_EXPORT int32_t vector_compare_float(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
+CONFETTI_EXPORT int32_t vector_compare_double(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
 
-int32_t vector_compare_string(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
+CONFETTI_EXPORT int32_t vector_compare_string(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
 
-int32_t vector_compare_bool(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
+CONFETTI_EXPORT int32_t vector_compare_bool(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
 
 #pragma endregion
 
 #pragma Printing Functions
 
-vector_result_t vector_print_int8(const void *value, size_t size, FILE *stream);
-vector_result_t vector_print_int16(const void *value, size_t size, FILE *stream);
-vector_result_t vector_print_int32(const void *value, size_t size, FILE *stream);
-vector_result_t vector_print_int64(const void *value, size_t size, FILE *stream);
+CONFETTI_EXPORT vector_result_t vector_print_int8(const void *value, size_t size, FILE *stream);
+CONFETTI_EXPORT vector_result_t vector_print_int16(const void *value, size_t size, FILE *stream);
+CONFETTI_EXPORT vector_result_t vector_print_int32(const void *value, size_t size, FILE *stream);
+CONFETTI_EXPORT vector_result_t vector_print_int64(const void *value, size_t size, FILE *stream);
 
-vector_result_t vector_print_uint8(const void *value, size_t size, FILE *stream);
-vector_result_t vector_print_uint16(const void *value, size_t size, FILE *stream);
-vector_result_t vector_print_uint32(const void *value, size_t size, FILE *stream);
-vector_result_t vector_print_uint64(const void *value, size_t size, FILE *stream);
+CONFETTI_EXPORT vector_result_t vector_print_uint8(const void *value, size_t size, FILE *stream);
+CONFETTI_EXPORT vector_result_t vector_print_uint16(const void *value, size_t size, FILE *stream);
+CONFETTI_EXPORT vector_result_t vector_print_uint32(const void *value, size_t size, FILE *stream);
+CONFETTI_EXPORT vector_result_t vector_print_uint64(const void *value, size_t size, FILE *stream);
 
-vector_result_t vector_print_float(const void *value, size_t size, FILE *stream);
-vector_result_t vector_print_double(const void *value, size_t size, FILE *stream);
+CONFETTI_EXPORT vector_result_t vector_print_float(const void *value, size_t size, FILE *stream);
+CONFETTI_EXPORT vector_result_t vector_print_double(const void *value, size_t size, FILE *stream);
 
-vector_result_t vector_print_string(const void *value, size_t size, FILE *stream);
+CONFETTI_EXPORT vector_result_t vector_print_string(const void *value, size_t size, FILE *stream);
 
-vector_result_t vector_print_bool(const void *value, size_t size, FILE *stream);
+CONFETTI_EXPORT vector_result_t vector_print_bool(const void *value, size_t size, FILE *stream);
 
 #pragma endregion
