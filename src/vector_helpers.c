@@ -84,13 +84,11 @@ vector_result_t vector_grow_3x(
 
 #pragma Comparison Functions
 
-
 int32_t vector_compare_int8(
     const void *const dataOne,
     const void *const dataTwo,
-    const size_t dataOneSize,
-    const size_t dataTwoSize
-)
+    const size_t,
+    const size_t)
 {
     if (dataOne == NULL && dataTwo == NULL)
         return COMPARISON_EQUAL;
@@ -113,9 +111,8 @@ int32_t vector_compare_int8(
 int32_t vector_compare_int16(
     const void *const dataOne,
     const void *const dataTwo,
-    const size_t dataOneSize,
-    const size_t dataTwoSize
-)
+    const size_t,
+    const size_t)
 {
     if (dataOne == NULL && dataTwo == NULL)
         return COMPARISON_EQUAL;
@@ -138,9 +135,8 @@ int32_t vector_compare_int16(
 int32_t vector_compare_int32(
     const void *const dataOne,
     const void *const dataTwo,
-    const size_t dataOneSize,
-    const size_t dataTwoSize
-)
+    const size_t,
+    const size_t)
 {
     if (dataOne == NULL && dataTwo == NULL)
         return COMPARISON_EQUAL;
@@ -163,9 +159,8 @@ int32_t vector_compare_int32(
 int32_t vector_compare_int64(
     const void *const dataOne,
     const void *const dataTwo,
-    const size_t dataOneSize,
-    const size_t dataTwoSize
-)
+    const size_t,
+    const size_t)
 {
     if (dataOne == NULL && dataTwo == NULL)
         return COMPARISON_EQUAL;
@@ -185,13 +180,11 @@ int32_t vector_compare_int64(
     return intOne < intTwo ? COMPARISON_LESS : COMPARISON_MORE;
 }
 
-
 int32_t vector_compare_uint8(
     const void *const dataOne,
     const void *const dataTwo,
-    const size_t dataOneSize,
-    const size_t dataTwoSize
-)
+    const size_t,
+    const size_t)
 {
     if (dataOne == NULL && dataTwo == NULL)
         return COMPARISON_EQUAL;
@@ -214,9 +207,8 @@ int32_t vector_compare_uint8(
 int32_t vector_compare_uint16(
     const void *const dataOne,
     const void *const dataTwo,
-    const size_t dataOneSize,
-    const size_t dataTwoSize
-)
+    const size_t,
+    const size_t)
 {
     if (dataOne == NULL && dataTwo == NULL)
         return COMPARISON_EQUAL;
@@ -239,9 +231,8 @@ int32_t vector_compare_uint16(
 int32_t vector_compare_uint32(
     const void *const dataOne,
     const void *const dataTwo,
-    const size_t dataOneSize,
-    const size_t dataTwoSize
-)
+    const size_t,
+    const size_t)
 {
     if (dataOne == NULL && dataTwo == NULL)
         return COMPARISON_EQUAL;
@@ -264,9 +255,8 @@ int32_t vector_compare_uint32(
 int32_t vector_compare_uint64(
     const void *const dataOne,
     const void *const dataTwo,
-    const size_t dataOneSize,
-    const size_t dataTwoSize
-)
+    const size_t,
+    const size_t)
 {
     if (dataOne == NULL && dataTwo == NULL)
         return COMPARISON_EQUAL;
@@ -286,13 +276,11 @@ int32_t vector_compare_uint64(
     return uintOne < uintTwo ? COMPARISON_LESS : COMPARISON_MORE;
 }
 
-
 int32_t vector_compare_float(
     const void *const dataOne,
     const void *const dataTwo,
-    const size_t dataOneSize,
-    const size_t dataTwoSize
-)
+    const size_t,
+    const size_t)
 {
     if (dataOne == NULL && dataTwo == NULL)
         return COMPARISON_EQUAL;
@@ -327,9 +315,8 @@ int32_t vector_compare_float(
 int32_t vector_compare_double(
     const void *const dataOne,
     const void *const dataTwo,
-    const size_t dataOneSize,
-    const size_t dataTwoSize
-)
+    const size_t,
+    const size_t)
 {
     if (dataOne == NULL && dataTwo == NULL)
         return COMPARISON_EQUAL;
@@ -364,9 +351,8 @@ int32_t vector_compare_double(
 int32_t vector_compare_string(
     const void *const dataOne,
     const void *const dataTwo,
-    const size_t dataOneSize,
-    const size_t dataTwoSize
-)
+    const size_t,
+    const size_t)
 {
     if (dataOne == NULL && dataTwo == NULL)
         return COMPARISON_EQUAL;
@@ -377,9 +363,8 @@ int32_t vector_compare_string(
     if (dataTwo == NULL)
         return COMPARISON_MORE;
 
-    const char *stringOne = (const char *)dataOne;
-    const char *stringTwo = (const char *)dataTwo;
-
+    const char *stringOne = *(char *const *)dataOne;
+    const char *stringTwo = *(char *const *)dataTwo;
     const int result = strcmp(stringOne, stringTwo);
 
     if (result == 0)
@@ -391,9 +376,8 @@ int32_t vector_compare_string(
 int32_t vector_compare_bool(
     const void *const dataOne,
     const void *const dataTwo,
-    const size_t dataOneSize,
-    const size_t dataTwoSize
-)
+    const size_t,
+    const size_t)
 {
     if (dataOne == NULL && dataTwo == NULL)
         return COMPARISON_EQUAL;
