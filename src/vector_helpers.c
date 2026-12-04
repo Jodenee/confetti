@@ -365,6 +365,16 @@ int32_t vector_compare_string(
 
     const char *stringOne = *(char *const *)dataOne;
     const char *stringTwo = *(char *const *)dataTwo;
+
+    if (stringOne == NULL && stringTwo == NULL)
+        return COMPARISON_EQUAL;
+
+    if (stringOne == NULL)
+        return COMPARISON_LESS;
+
+    if (stringTwo == NULL)
+        return COMPARISON_MORE;
+
     const int result = strcmp(stringOne, stringTwo);
 
     if (result == 0)
