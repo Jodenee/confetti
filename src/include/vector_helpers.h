@@ -64,6 +64,23 @@ vector_result_t vector_grow_3x(
 
 #pragma Comparison Functions
 
+int32_t vector_compare_int8(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
+int32_t vector_compare_int16(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
+int32_t vector_compare_int32(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
+int32_t vector_compare_int64(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
+
+int32_t vector_compare_uint8(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
+int32_t vector_compare_uint16(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
+int32_t vector_compare_uint32(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
+int32_t vector_compare_uint64(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
+
+int32_t vector_compare_float(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
+int32_t vector_compare_double(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
+
+int32_t vector_compare_string(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
+
+int32_t vector_compare_bool(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
+
 #pragma endregion
 
 #pragma Printing Functions
