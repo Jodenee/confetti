@@ -25,7 +25,7 @@ If not, see <https://www.gnu.org/licenses/>.
 #include "confetti_export.h"
 #include "vector.h"
 
-#pragma Growing Strategies
+#pragma region Growing Strategies
 
 /**
  * @brief Grows the vector capacity by approximately 1.5 times.
@@ -67,7 +67,7 @@ CONFETTI_EXPORT vector_result_t vector_grow_3x(
 
 #pragma endregion
 
-#pragma Comparison Functions
+#pragma region Comparison Functions
 
 CONFETTI_EXPORT int32_t vector_compare_int8(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
 CONFETTI_EXPORT int32_t vector_compare_int16(const void *const dataOne, const void *const dataTwo, const size_t dataOneSize, const size_t dataTwoSize);
@@ -88,7 +88,7 @@ CONFETTI_EXPORT int32_t vector_compare_bool(const void *const dataOne, const voi
 
 #pragma endregion
 
-#pragma Printing Functions
+#pragma region Printing Functions
 
 CONFETTI_EXPORT vector_result_t vector_print_int8(const void *value, size_t size, FILE *stream);
 CONFETTI_EXPORT vector_result_t vector_print_int16(const void *value, size_t size, FILE *stream);

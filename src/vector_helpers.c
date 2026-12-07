@@ -41,11 +41,11 @@ If not, see <https://www.gnu.org/licenses/>.
 
 #include "vector_helpers.h"
 
+#pragma region Growing Strategies
+
 #define COMPARISON_EQUAL 0
 #define COMPARISON_MORE 1
 #define COMPARISON_LESS -1
-
-#pragma Growing Strategies
 
 vector_result_t vector_grow_1_5x(
     int64_t const currentCapacity,
@@ -82,7 +82,7 @@ vector_result_t vector_grow_3x(
 
 #pragma endregion
 
-#pragma Comparison Functions
+#pragma region Comparison Functions
 
 int32_t vector_compare_int8(
     const void *const dataOne,
@@ -409,7 +409,7 @@ int32_t vector_compare_bool(
 
 #pragma endregion
 
-#pragma Printing Functions
+#pragma region Printing Functions
 
 vector_result_t vector_print_int8(const void *value, size_t size, FILE *stream)
 {

@@ -18,9 +18,7 @@ If not, see <https://www.gnu.org/licenses/>.
 
 #include "vector.h"
 
-// private function definitions
-
-#pragma region private function definitions
+#pragma region Private Function Definitions
 
 /**
  * @brief Adds two signed 64-bit integers while checking for overflow.
@@ -192,58 +190,6 @@ static vector_result_t vector_realloc_capacity(vector_t *const vector, const int
 static vector_result_t vector_grow(vector_t *vector);
 
 /**
- * @brief Compares two data values using the default comparison behaviour.
- *
- * Compares the supplied data pointers and their associated sizes.
- *
- * If both pointers are `NULL`, they are considered equal regardless of
- * their associated sizes. If only one pointer is `NULL`, the `NULL`
- * pointer is considered smaller.
- *
- * When both pointers are non-`NULL`, their common byte range is compared
- * using memcmp. If that range is equal, the data sizes are compared to
- * determine the result.
- *
- * @param dataOne Pointer to the first data value.
- * @param dataTwo Pointer to the second data value.
- * @param dataOneSize Size of the first data value in bytes.
- * @param dataTwoSize Size of the second data value in bytes.
- *
- * @return A negative value if the first value is considered smaller.
- * @return Zero if the values are considered equal.
- * @return A positive value if the first value is considered greater.
- *
- * @note This comparison treats data as byte sequences. It does not
- *       interpret the underlying data as particular C types.
- */
-static int32_t default_compare(
-    const void *const dataOne,
-    const void *const dataTwo,
-    const size_t dataOneSize,
-    const size_t dataTwoSize);
-
-/**
- * @brief Calculates the default increased vector capacity.
- *
- * Calculates a new capacity by doubling the current capacity.
- * The proposed capacity is validated before being written to the output.
- *
- * The function rejects calculations that would overflow an int64_t value
- * or produce a capacity exceeding the maximum supported allocation size.
- *
- * @param currentCapacity The vector's current capacity.
- * @param newCapacityOut Receives the calculated capacity.
- *
- * @return `VECTOR_SUCCESS` if the new capacity is calculated successfully.
- * @return `VECTOR_INVALID_PARAMS_ERROR` if newCapacityOut is `NULL`
- *         or the calculated capacity is invalid.
- * @return `VECTOR_SIZE_LIMIT_REACHED` if doubling the current capacity
- *         would exceed the supported size limit.
- */
-static vector_result_t default_growing_strategy(
-    int64_t const currentCapacity, int64_t *const newCapacityOut);
-
-/**
  * @brief Sorts a range of vector elements using the quicksort algorithm.
  *
  * Sorts the elements between the supplied low and high indices,
@@ -269,54 +215,9 @@ static vector_result_t default_growing_strategy(
 static void vector_quicksort_range(
     vector_t *vector, int64_t low, int64_t high, bool ascending);
 
-/**
- * @brief Sorts the vector using the default sorting implementation.
- *
- * Uses vector_quicksort_range() to sort all active vector elements
- * according to the configured comparison callback.
- *
- * Vectors containing zero or one element require no sorting and
- * immediately return success.
- *
- * @param vector Pointer to the vector to sort.
- * @param ascending `true` for ascending order or `false` for descending order.
- *
- * @return `VECTOR_SUCCESS` when sorting completes.
- *
- * @note This function assumes vector is valid and has a configured
- *       comparison callback.
- */
-static vector_result_t default_sort(vector_t *const vector, const bool ascending);
-
-/**
- * @brief Prints the default representation of a vector element.
- *
- * Prints the literal `NULL` when value is `NULL`. Otherwise, prints
- * the memory address represented by value.
- *
- * The supplied stream is used as the output destination and remains
- * owned by the caller.
- *
- * @param value Pointer to the element data.
- * @param size Size of the element data in bytes. Unused by this callback.
- * @param stream Stream to which the representation is written.
- *
- * @pre stream must be a valid, open output stream.
- *
- * @return `VECTOR_SUCCESS` if the output operation succeeds.
- * @return `VECTOR_IO_ERROR` if fprintf() reports an output error.
- *
- * @note This callback intentionally prints the data address rather than
- *       interpreting or formatting the contents of the data.
- */
-static vector_result_t default_print(
-    const void *value, size_t size, FILE *stream);
-
 #pragma endregion
 
-// private functions
-
-#pragma region private functions
+#pragma region Private Functions
 
 static bool safe_add_int64(int64_t numberOne, int64_t numberTwo, int64_t *destination)
 {
@@ -513,52 +414,6 @@ static vector_result_t vector_grow(vector_t *vector)
     return VECTOR_SUCCESS;
 }
 
-static int32_t default_compare(
-    const void *const dataOne,
-    const void *const dataTwo,
-    const size_t dataOneSize,
-    const size_t dataTwoSize)
-{
-    if (dataOne == NULL && dataTwo == NULL)
-        return 0;
-
-    if (dataOne == NULL)
-        return -1;
-
-    if (dataTwo == NULL)
-        return 1;
-
-    size_t smallestSize = dataOneSize < dataTwoSize
-                              ? dataOneSize
-                              : dataTwoSize;
-
-    int result = memcmp(dataOne, dataTwo, smallestSize);
-
-    if (result != 0)
-        return result < 0 ? -1 : 1;
-
-    if (dataOneSize < dataTwoSize)
-        return -1;
-
-    if (dataOneSize > dataTwoSize)
-        return 1;
-
-    return 0;
-}
-
-static vector_result_t default_growing_strategy(int64_t const currentCapacity, int64_t *const newCapacityOut)
-{
-    if (newCapacityOut == NULL)
-        return VECTOR_INVALID_PARAMS_ERROR;
-    else if (currentCapacity > INT64_MAX / 2)
-        return VECTOR_SIZE_LIMIT_REACHED;
-
-    int64_t newCapacity = currentCapacity * 2;
-
-    *newCapacityOut = newCapacity;
-    return VECTOR_SUCCESS;
-}
-
 static void vector_quicksort_range(
     vector_t *vector,
     int64_t low,
@@ -665,38 +520,6 @@ static void vector_quicksort_range(
     }
 }
 
-static vector_result_t default_sort(vector_t *vector, bool ascending)
-{
-    if (vector->size <= 1)
-        return VECTOR_SUCCESS;
-
-    vector_quicksort_range(
-        vector,
-        0,
-        vector->size - 1,
-        ascending);
-
-    return VECTOR_SUCCESS;
-}
-
-static vector_result_t default_print(
-    const void *value,
-    size_t size,
-    FILE *stream)
-{
-    int streamPrintResult;
-
-    if (value != NULL)
-        streamPrintResult = fprintf(stream, "%p", value);
-    else
-        streamPrintResult = fprintf(stream, "NULL");
-
-    if (streamPrintResult < 0)
-        return VECTOR_IO_ERROR;
-
-    return VECTOR_SUCCESS;
-}
-
 static vector_result_t default_value_copy(
     const void *const value,
     size_t size,
@@ -725,9 +548,89 @@ static void default_element_value_free(
 
 #pragma endregion
 
-// public functions
+#pragma region Public Functions
 
-#pragma region public functions
+int32_t vector_compare_bytes(
+    const void *const dataOne,
+    const void *const dataTwo,
+    const size_t dataOneSize,
+    const size_t dataTwoSize)
+{
+    if (dataOne == NULL && dataTwo == NULL)
+        return 0;
+
+    if (dataOne == NULL)
+        return -1;
+
+    if (dataTwo == NULL)
+        return 1;
+
+    size_t smallestSize = dataOneSize < dataTwoSize
+                              ? dataOneSize
+                              : dataTwoSize;
+
+    int result = memcmp(dataOne, dataTwo, smallestSize);
+
+    if (result != 0)
+        return result < 0 ? -1 : 1;
+
+    if (dataOneSize < dataTwoSize)
+        return -1;
+
+    if (dataOneSize > dataTwoSize)
+        return 1;
+
+    return 0;
+}
+
+vector_result_t vector_grow_2x(int64_t const currentCapacity, int64_t *const newCapacityOut)
+{
+    if (newCapacityOut == NULL)
+        return VECTOR_INVALID_PARAMS_ERROR;
+    else if (currentCapacity > INT64_MAX / 2)
+        return VECTOR_SIZE_LIMIT_REACHED;
+
+    int64_t newCapacity = currentCapacity * 2;
+
+    *newCapacityOut = newCapacity;
+    return VECTOR_SUCCESS;
+}
+
+vector_result_t vector_sort_quicksort(vector_t *vector, bool ascending)
+{
+    if (vector->size <= 1)
+        return VECTOR_SUCCESS;
+
+    vector_quicksort_range(
+        vector,
+        0,
+        vector->size - 1,
+        ascending);
+
+    return VECTOR_SUCCESS;
+}
+
+vector_result_t vector_print_address(
+    const void *value,
+    size_t size,
+    FILE *stream)
+{
+    int streamPrintResult;
+
+    if (value != NULL)
+        streamPrintResult = fprintf(stream, "%p", value);
+    else
+        streamPrintResult = fprintf(stream, "NULL");
+
+    if (streamPrintResult < 0)
+        return VECTOR_IO_ERROR;
+
+    return VECTOR_SUCCESS;
+}
+
+#pragma endregion
+
+#pragma region Public Vector Functions
 
 vector_result_t vector_create(
     const int64_t capacity,
@@ -755,12 +658,12 @@ vector_result_t vector_create(
     vector->size = 0;
     vector->capacity = capacity;
     vector->items = (vector_element_t **)calloc(vector->capacity, sizeof(vector_element_t *));
-    vector->compare = compare == NULL ? default_compare : compare;
-    vector->sort = sort == NULL ? default_sort : sort;
-    vector->growingStrategy = growingStrategy == NULL ? default_growing_strategy : growingStrategy;
+    vector->compare = compare == NULL ? vector_compare_bytes : compare;
+    vector->sort = sort == NULL ? vector_sort_quicksort : sort;
+    vector->growingStrategy = growingStrategy == NULL ? vector_grow_2x : growingStrategy;
     vector->valueCopy = copyValue == NULL ? default_value_copy : copyValue;
     vector->elementValueFree = elementValueFree == NULL ? default_element_value_free : elementValueFree;
-    vector->print = print == NULL ? default_print : print;
+    vector->print = print == NULL ? vector_print_address : print;
 
     if (vector->items == NULL)
     {

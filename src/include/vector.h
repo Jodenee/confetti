@@ -40,6 +40,7 @@ If not, see <https://www.gnu.org/licenses/>.
 // Headers
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <stdint.h>
 #include <stdbool.h>
 #include <string.h>
@@ -363,6 +364,105 @@ typedef enum vector_result
 #pragma endregion
 
 #pragma region Public Functions
+
+/**
+ * @brief Compares two data values using the default comparison behaviour.
+ *
+ * Compares the supplied data pointers and their associated sizes.
+ *
+ * If both pointers are `NULL`, they are considered equal regardless of
+ * their associated sizes. If only one pointer is `NULL`, the `NULL`
+ * pointer is considered smaller.
+ *
+ * When both pointers are non-`NULL`, their common byte range is compared
+ * using memcmp. If that range is equal, the data sizes are compared to
+ * determine the result.
+ *
+ * @param dataOne Pointer to the first data value.
+ * @param dataTwo Pointer to the second data value.
+ * @param dataOneSize Size of the first data value in bytes.
+ * @param dataTwoSize Size of the second data value in bytes.
+ *
+ * @return A negative value if the first value is considered smaller.
+ * @return Zero if the values are considered equal.
+ * @return A positive value if the first value is considered greater.
+ *
+ * @note This comparison treats data as byte sequences. It does not
+ *       interpret the underlying data as particular C types.
+ */
+CONFETTI_EXPORT int32_t vector_compare_bytes(
+    const void *const dataOne,
+    const void *const dataTwo,
+    const size_t dataOneSize,
+    const size_t dataTwoSize);
+
+/**
+ * @brief Calculates the default increased vector capacity.
+ *
+ * Calculates a new capacity by doubling the current capacity.
+ * The proposed capacity is validated before being written to the output.
+ *
+ * The function rejects calculations that would overflow an int64_t value
+ * or produce a capacity exceeding the maximum supported allocation size.
+ *
+ * @param currentCapacity The vector's current capacity.
+ * @param newCapacityOut Receives the calculated capacity.
+ *
+ * @return `VECTOR_SUCCESS` if the new capacity is calculated successfully.
+ * @return `VECTOR_INVALID_PARAMS_ERROR` if newCapacityOut is `NULL`
+ *         or the calculated capacity is invalid.
+ * @return `VECTOR_SIZE_LIMIT_REACHED` if doubling the current capacity
+ *         would exceed the supported size limit.
+ */
+CONFETTI_EXPORT vector_result_t vector_grow_2x(
+    int64_t const currentCapacity, int64_t *const newCapacityOut);
+
+/**
+ * @brief Sorts the vector using the default sorting implementation.
+ *
+ * Uses vector_quicksort_range() to sort all active vector elements
+ * according to the configured comparison callback.
+ *
+ * Vectors containing zero or one element require no sorting and
+ * immediately return success.
+ *
+ * @param vector Pointer to the vector to sort.
+ * @param ascending `true` for ascending order or `false` for descending order.
+ *
+ * @return `VECTOR_SUCCESS` when sorting completes.
+ *
+ * @note This function assumes vector is valid and has a configured
+ *       comparison callback.
+ */
+CONFETTI_EXPORT vector_result_t vector_sort_quicksort(vector_t *const vector, const bool ascending);
+
+/**
+ * @brief Prints the default representation of a vector element.
+ *
+ * Prints the literal `NULL` when value is `NULL`. Otherwise, prints
+ * the memory address represented by value.
+ *
+ * The supplied stream is used as the output destination and remains
+ * owned by the caller.
+ *
+ * @param value Pointer to the element data.
+ * @param size Size of the element data in bytes. Unused by this callback.
+ * @param stream Stream to which the representation is written.
+ *
+ * @pre stream must be a valid, open output stream.
+ *
+ * @return `VECTOR_SUCCESS` if the output operation succeeds.
+ * @return `VECTOR_IO_ERROR` if fprintf() reports an output error.
+ *
+ * @note This callback intentionally prints the data address rather than
+ *       interpreting or formatting the contents of the data.
+ */
+CONFETTI_EXPORT vector_result_t vector_print_address(
+    const void *value, size_t size, FILE *stream);
+
+#pragma endregion
+
+#pragma region Public Vector Functions
 
 /**
  * @brief Creates and initialises a new vector.
