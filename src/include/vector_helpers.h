@@ -17,14 +17,13 @@ If not, see <https://www.gnu.org/licenses/>.
 */
 
 /**
- * @file vector_helpers.c
- * @brief Implementation of the reusable Confetti vector helper functions.
+ * @file vector_helpers.h
+ * @brief Public declarations for the reusable Confetti vector helper functions.
  *
  * Provides ready-made capacity-growing strategies, comparison
  * functions and element-printing callbacks for common data types.
  *
- * These functions are intended to be used with the callback
- * interfaces declared in vector.h and vector_helpers.h.
+ * These functions implement callback interfaces declared in vector.h.
  */
 
 #pragma once
@@ -788,7 +787,7 @@ CONFETTI_EXPORT vector_result_t vector_print_string(const void *value, size_t si
  *
  * If value is NULL, the literal NULL is printed instead.
  *
- * For non-NULL values, size must equal sizeof(boolean).
+ * For non-NULL values, size must equal sizeof(bool).
  *
  * @param value Pointer to the boolean to print, or NULL.
  * @param size Size of the supplied value in bytes.
