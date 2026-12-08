@@ -213,11 +213,56 @@ typedef vector_result_t (*vector_print_function_t)(
     size_t size,
     FILE *stream);
 
+/**
+ * @brief Copies the value stored in a vector element.
+ *
+ * This callback is responsible for creating an independent copy of the
+ * supplied value and storing the resulting pointer in valueOut.
+ *
+ * The copy operation may perform a shallow byte copy or a deep copy,
+ * depending on the data type and its ownership requirements.
+ *
+ * When the callback returns VECTOR_SUCCESS, valueOut must contain a
+ * valid pointer to the newly created copy, or NULL if the callback
+ * intentionally produces a NULL value.
+ *
+ * If the callback fails after allocating memory, it is responsible
+ * for releasing any partially allocated resources before returning.
+ *
+ * @param value Pointer to the source value.
+ * @param size Size of the source value in bytes.
+ * @param valueOut Receives the pointer to the newly created copy.
+ *
+ * @return VECTOR_SUCCESS if the value was copied successfully.
+ * @return An appropriate non-success result if copying fails.
+ *
+ * @note The returned allocation becomes owned by the vector element.
+ * @note The corresponding value-free callback must be capable of
+ *       releasing values produced by this callback.
+ */
 typedef vector_result_t (*vector_value_copy_function_t)(
     const void *const value,
     size_t size,
     void **valueOut);
 
+/**
+ * @brief Releases a value owned by a vector element.
+ *
+ * This callback is responsible for releasing the resources associated
+ * with a value previously created by the corresponding copy callback.
+ *
+ * The callback is invoked when the vector element's value is replaced
+ * or when the element is destroyed, provided its value pointer is
+ * not NULL.
+ *
+ * @param value Pointer to the value to release.
+ * @param size Size of the value in bytes.
+ *
+ * @note This callback does not return a result because releasing an
+ *       element value is treated as an operation that cannot fail.
+ * @note The callback must be compatible with the corresponding
+ *       value-copy callback.
+ */
 typedef void (*vector_element_value_free_function_t)(
     void *value,
     size_t size);
@@ -227,9 +272,21 @@ typedef void (*vector_element_value_free_function_t)(
 #pragma region Public Structures
 
 /**
- * @brief Represents an element in a vector.
+ * @brief Represents an individual element stored in a vector.
  *
- * This structure stores an element's size and a pointer to its value.
+ * Stores the element's value, its size in bytes, and the callbacks
+ * responsible for copying and releasing its value.
+ *
+ * Each vector element maintains its own value ownership configuration.
+ * This allows independently copied elements to retain the correct
+ * callbacks required to manage their values.
+ *
+ * A value pointer may be NULL while its associated size remains
+ * non-zero.
+ *
+ * @warning The fields of this structure are exposed publicly, but
+ *          should not be modified directly. Use the library's
+ *          public functions to manage vector elements.
  */
 typedef struct vector_element
 {
@@ -263,12 +320,23 @@ typedef struct vector
 } vector_t;
 
 /**
- * @brief Represents an iterator for a vector.
+ * @brief Represents an iterator for traversing a vector.
  *
- * Maintains the state required to traverse a vector.
+ * Maintains the state required to traverse a vector sequentially.
  *
- * The iterator does not own the associated vector. The vector must
- * remain valid throughout the iterator's lifetime.
+ * The iterator stores a non-owning pointer to the associated vector
+ * and a pointer to the element currently being visited.
+ *
+ * The current element pointer provides read-only access to the
+ * vector's element structure. The iterator does not create or own
+ * a separate copy of the element.
+ *
+ * The iterator starts before the first element, with its index set
+ * to -1 and its current element pointer set to NULL.
+ *
+ * The associated vector must remain valid throughout the iterator's
+ * lifetime. The vector must not be structurally modified while
+ * iterating over it.
  *
  * @warning Do not manually modify the iterator's fields or free its
  *          associated element. Use the provided iterator functions
@@ -349,7 +417,7 @@ typedef enum vector_result
     VECTOR_SIZE_LIMIT_REACHED = -6,
 
     /**
-     * An input/output operation failed.
+     * @brief Error: An input/output operation failed.
      *
      * Returned when an operation involving an input/output stream fails,
      * such as when vector_print() encounters an error while writing to
@@ -394,22 +462,31 @@ CONFETTI_EXPORT int32_t vector_compare_bytes(
     const size_t dataTwoSize);
 
 /**
- * @brief Calculates the default increased vector capacity.
+ * @brief Calculates a new capacity by doubling the current capacity.
  *
- * Calculates a new capacity by doubling the current capacity.
- * The proposed capacity is validated before being written to the output.
+ * Calculates a proposed capacity equal to twice the supplied
+ * current capacity.
  *
- * The function rejects calculations that would overflow an int64_t value
- * or produce a capacity exceeding the maximum supported allocation size.
+ * The function checks whether the multiplication can be represented
+ * safely by an int64_t value.
  *
- * @param currentCapacity The vector's current capacity.
- * @param newCapacityOut Receives the calculated capacity.
+ * The resulting capacity is subsequently validated by the vector's
+ * internal growth operation before any reallocation is attempted.
  *
- * @return `VECTOR_SUCCESS` if the new capacity is calculated successfully.
- * @return `VECTOR_INVALID_PARAMS_ERROR` if newCapacityOut is `NULL`
- *         or the calculated capacity is invalid.
- * @return `VECTOR_SIZE_LIMIT_REACHED` if doubling the current capacity
- *         would exceed the supported size limit.
+ * @param currentCapacity Current vector capacity. Must be positive.
+ * @param newCapacityOut Receives the calculated capacity. Must not
+ *                       be NULL.
+ *
+ * @return VECTOR_SUCCESS if the new capacity was calculated successfully.
+ * @return VECTOR_INVALID_PARAMS_ERROR if newCapacityOut is NULL.
+ * @return VECTOR_SIZE_LIMIT_REACHED if doubling the current capacity
+ *         would overflow an int64_t value.
+ *
+ * @pre currentCapacity must be positive.
+ *
+ * @note This function calculates a capacity only. It does not
+ *       allocate memory or independently validate the vector's
+ *       maximum supported allocation size.
  */
 CONFETTI_EXPORT vector_result_t vector_grow_2x(
     int64_t const currentCapacity, int64_t *const newCapacityOut);
@@ -464,27 +541,47 @@ CONFETTI_EXPORT vector_result_t vector_print_address(
 /**
  * @brief Creates and initialises a new vector.
  *
- * Allocates a vector with the requested initial capacity and initialises
- * its size to zero.
+ * Allocates a vector with the requested initial capacity and
+ * initialises its size to zero.
  *
- * Custom callbacks can be provided to control capacity growth, element
- * comparison, sorting and printing. Any callback supplied as `NULL` is
- * replaced with its corresponding default implementation.
+ * Custom callbacks can be provided to control capacity growth,
+ * element comparison, sorting, value copying, value destruction
+ * and element printing.
+ *
+ * Any callback supplied as NULL is replaced with its corresponding
+ * default implementation.
+ *
+ * The copy and free callbacks determine how element values are
+ * copied into vector-owned storage and how those values are
+ * subsequently released.
  *
  * @param capacity Initial capacity. Must be greater than zero.
- *        Use `DEFAULT_VECTOR_CAPACITY` to use the library's default value.
- * @param grow Custom capacity growth strategy, or `NULL` for the default.
- * @param compare Custom element comparison function, or `NULL` for the default.
- * @param sort Custom sorting function, or `NULL` for the default.
- * @param print Custom element printing function, or `NULL` for the default.
- * @param vectorOut Receives the newly created vector. Must point to `NULL`.
+ *        Use DEFAULT_VECTOR_CAPACITY for the library's default value.
+ * @param growingStrategy Custom capacity growth strategy, or NULL
+ *        to use the default doubling strategy.
+ * @param compare Custom element comparison function, or NULL to use
+ *        the default byte comparison.
+ * @param sort Custom sorting function, or NULL to use the default
+ *        quicksort implementation.
+ * @param copyValue Custom value-copying callback, or NULL to use
+ *        the default byte-copying implementation.
+ * @param elementValueFree Custom value-freeing callback, or NULL
+ *        to use the default free-based implementation.
+ * @param print Custom element-printing callback, or NULL to use
+ *        the default address-printing implementation.
+ * @param vectorOut Receives the newly created vector. Must point to NULL.
  *
- * @return `VECTOR_SUCCESS` if the vector was created successfully.
- * @return `VECTOR_INVALID_PARAMS_ERROR` if `vectorOut` is `NULL`, already contains
- *         a vector, or capacity is invalid.
- * @return `VECTOR_SIZE_LIMIT_REACHED` if the requested capacity exceeds
+ * @return VECTOR_SUCCESS if the vector was created successfully.
+ * @return VECTOR_INVALID_PARAMS_ERROR if vectorOut is NULL,
+ *         *vectorOut is not NULL, or capacity is invalid.
+ * @return VECTOR_SIZE_LIMIT_REACHED if the requested capacity exceeds
  *         the supported allocation limit.
- * @return `VECTOR_ALLOCATION_FAILURE` if memory allocation fails.
+ * @return VECTOR_ALLOCATION_FAILURE if memory allocation fails.
+ *
+ * @note The vector takes ownership of copied element values, not
+ *       the original values supplied by the caller.
+ * @note Custom copy and free callbacks must be compatible with
+ *       one another.
  */
 CONFETTI_EXPORT vector_result_t vector_create(
     const int64_t capacity,
@@ -694,27 +791,35 @@ CONFETTI_EXPORT vector_result_t vector_insert(vector_t *const vector, const int6
 CONFETTI_EXPORT vector_result_t vector_get(vector_t *vector, const int64_t index, vector_element_t **elementOut);
 
 /**
- * @brief Replaces the data stored at a specified index.
+ * @brief Replaces the value stored at a specified index.
  *
- * Replaces the contents of the element at index with a copy of the supplied
- * data.
+ * Updates the element at the specified index with the supplied value
+ * and size.
  *
- * The existing element is retained as a vector element, but its stored data
- * and size are updated.
+ * When value is not NULL, the vector creates a new copy using its
+ * configured value-copy callback before releasing the existing value.
  *
- * @param vector Vector containing the element to be updated.
+ * When value is NULL, the existing value is released, if present,
+ * and the element's value pointer is set to NULL. The supplied size
+ * is retained as the element's new size.
+ *
+ * @param vector Vector containing the element to update.
  * @param index Index of the element to update.
- * @param value Pointer to the replacement data. May be `NULL`.
- * @param size Size of the replacement data in bytes. Must be greater than zero.
+ * @param value Pointer to the replacement data, or NULL.
+ * @param size Size of the replacement data in bytes. Must be greater
+ *             than zero.
  *
- * @return `VECTOR_SUCCESS` if the element was updated successfully.
- * @return `VECTOR_NULL_ERROR` if vector is `NULL`.
- * @return `VECTOR_INDEX_OUT_OF_RANGE_ERROR` if index is outside the valid range.
- * @return `VECTOR_INVALID_PARAMS_ERROR` if size is zero.
- * @return `VECTOR_ALLOCATION_FAILURE` if memory allocation fails.
+ * @return VECTOR_SUCCESS if the element was updated successfully.
+ * @return VECTOR_NULL_ERROR if vector is NULL.
+ * @return VECTOR_INDEX_OUT_OF_RANGE_ERROR if index is outside
+ *         the valid range.
+ * @return VECTOR_INVALID_PARAMS_ERROR if size is zero.
+ * @return Any non-success result returned by the configured
+ *         value-copy callback.
  *
- * @note The vector stores its own copy of the supplied data. The caller
- *       retains ownership of the original data.
+ * @note The vector retains ownership of the replacement value.
+ * @note The caller retains ownership of the original input data.
+ * @note If copying fails, the existing element remains unchanged.
  */
 CONFETTI_EXPORT vector_result_t vector_set(vector_t *const vector, const int64_t index, const void *value, const size_t size);
 
@@ -1050,6 +1155,10 @@ CONFETTI_EXPORT vector_result_t vector_iterator_create(vector_t *const vector, v
  * Repeated calls continue returning `VECTOR_INDEX_OUT_OF_RANGE_ERROR`
  * while the vector remains unchanged. Call `vector_iterator_rewind()`
  * to restart iteration.
+ *
+ * The element pointer is a non-owning reference to the element stored
+ * in the vector. It remains valid only while the associated element
+ * remains valid and the vector is not structurally modified.
  *
  * @param iterator Iterator to advance. Must not be `NULL` and must reference
  *                 a valid vector.

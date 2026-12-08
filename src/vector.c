@@ -41,27 +41,34 @@ If not, see <https://www.gnu.org/licenses/>.
 static bool safe_add_int64(int64_t numberOne, int64_t numberTwo, int64_t *destination);
 
 /**
- * @brief Creates a vector element containing a copy of the supplied data.
+ * @brief Creates a vector element containing a copy of the supplied value.
  *
- * Allocates a new vector element and initialises its size and value.
- * When value is not `NULL`, the function allocates separate storage
- * and copies size bytes into it.
+ * Allocates and initialises a new vector element with the supplied size,
+ * value-copy callback and value-free callback.
  *
- * When value is `NULL`, the element is created with a `NULL` value
- * pointer while retaining the supplied size.
+ * When value is not NULL, the configured copy callback is invoked to
+ * create an independent copy of the supplied value.
  *
- * The output pointer must initially point to `NULL`.
+ * When value is NULL, the element is created with a NULL value pointer
+ * while retaining the supplied size.
  *
- * @param value Pointer to the data to copy, or `NULL`.
- * @param size Size of the element data in bytes. Must be greater than zero.
+ * The output pointer must initially point to NULL.
+ *
+ * @param value Pointer to the source value, or NULL.
+ * @param size Size of the value in bytes. Must be greater than zero.
+ * @param copyValue Callback used to create the element's value copy.
+ * @param valueFree Callback used to release the element's value.
  * @param elementOut Receives the newly created element.
  *
- * @return `VECTOR_SUCCESS` if the element is created successfully.
- * @return `VECTOR_INVALID_PARAMS_ERROR` if elementOut is `NULL`,
- *         *elementOut is not `NULL`, or size is zero.
- * @return `VECTOR_ALLOCATION_FAILURE` if memory allocation fails.
+ * @return VECTOR_SUCCESS if the element is created successfully.
+ * @return VECTOR_INVALID_PARAMS_ERROR if elementOut is NULL,
+ *         *elementOut is not NULL, or size is zero.
+ * @return Any non-success result returned by copyValue.
+ * @return VECTOR_ALLOCATION_FAILURE if allocating the element fails.
  *
- * @note The returned element owns its allocated value storage.
+ * @note The returned element owns its copied value.
+ * @note The supplied callbacks are stored in the element and retained
+ *       for its lifetime.
  */
 static vector_result_t vector_element_create(
     const void *const value,
@@ -73,24 +80,29 @@ static vector_result_t vector_element_create(
 /**
  * @brief Replaces the value and size of an existing vector element.
  *
- * Updates the specified element with the supplied data.
+ * Updates the specified element with the supplied value and size.
  *
- * When value is `NULL`, the existing value allocation is freed and
- * the element's value pointer is set to `NULL`.
+ * When value is not NULL, the element's configured copy callback
+ * creates a replacement value before the existing value is released.
  *
- * When value is not `NULL`, new storage is allocated and the supplied
- * data is copied before the existing allocation is released. This
- * allows value to refer to data within the element's existing allocation.
+ * When value is NULL, the existing value is released, if present,
+ * and the element's value pointer is set to NULL. The supplied size
+ * is retained as the element's new size.
  *
- * If allocation fails, the existing element remains unchanged.
+ * If copying the replacement value fails, the existing element
+ * remains unchanged.
  *
  * @param element Pointer to the element to update.
- * @param value Pointer to the replacement data, or `NULL`.
- * @param size Size of the replacement data in bytes. Must be greater than zero.
+ * @param value Pointer to the replacement value, or NULL.
+ * @param size Size of the replacement value in bytes. Must be greater
+ *             than zero.
  *
- * @return `VECTOR_SUCCESS` if the element is updated successfully.
- * @return `VECTOR_INVALID_PARAMS_ERROR` if element is `NULL` or size is zero.
- * @return `VECTOR_ALLOCATION_FAILURE` if memory allocation fails.
+ * @return VECTOR_SUCCESS if the element is updated successfully.
+ * @return VECTOR_INVALID_PARAMS_ERROR if element is NULL or size is zero.
+ * @return Any non-success result returned by the element's copy callback.
+ *
+ * @note The element retains its existing copy and free callbacks.
+ * @note When value is NULL, no copy callback is invoked.
  */
 static vector_result_t vector_element_set(
     vector_element_t *const element,
@@ -100,22 +112,30 @@ static vector_result_t vector_element_set(
 /**
  * @brief Creates an independent copy of an existing vector element.
  *
- * Allocates a new element and copies the source element's size and value.
- * If the source element's value is `NULL`, the cloned element also has
- * a `NULL` value pointer.
+ * Allocates a new element and copies the source element's size,
+ * value and associated callback configuration.
  *
- * The cloned element owns its own value allocation and does not share
- * storage with the original element.
+ * The source element's configured copy callback is used to create
+ * an independent copy of its value.
  *
- * The output pointer must initially point to `NULL`.
+ * If the source element's value is NULL, the cloned element also
+ * has a NULL value pointer while retaining the original size.
+ *
+ * The output pointer must initially point to NULL.
  *
  * @param element Pointer to the element to clone.
  * @param elementOut Receives the newly created element.
  *
- * @return `VECTOR_SUCCESS` if the element is cloned successfully.
- * @return `VECTOR_INVALID_PARAMS_ERROR` if element or elementOut is `NULL`,
- *         or if *elementOut is not `NULL`.
- * @return `VECTOR_ALLOCATION_FAILURE` if memory allocation fails.
+ * @return VECTOR_SUCCESS if the element is cloned successfully.
+ * @return VECTOR_INVALID_PARAMS_ERROR if element or elementOut is NULL,
+ *         or if *elementOut is not NULL.
+ * @return Any non-success result returned by the element's copy callback.
+ * @return VECTOR_ALLOCATION_FAILURE if allocation fails.
+ *
+ * @note The cloned element owns its copied value independently
+ *       of the source element.
+ * @note The cloned element retains the source element's copy and
+ *       free callbacks.
  */
 static vector_result_t vector_element_clone(
     vector_element_t *const element,
@@ -214,6 +234,49 @@ static vector_result_t vector_grow(vector_t *vector);
  */
 static void vector_quicksort_range(
     vector_t *vector, int64_t low, int64_t high, bool ascending);
+
+/**
+ * @brief Creates a byte-for-byte copy of a value.
+ *
+ * Allocates size bytes of memory and copies the supplied value
+ * into the newly allocated storage using memcpy().
+ *
+ * The resulting allocation is assigned to valueOut.
+ *
+ * @param value Pointer to the source value.
+ * @param size Number of bytes to copy.
+ * @param valueOut Receives the allocated copy.
+ *
+ * @return VECTOR_SUCCESS if the value was copied successfully.
+ * @return VECTOR_ALLOCATION_FAILURE if memory allocation fails.
+ *
+ * @pre value must reference at least size readable bytes.
+ * @pre valueOut must reference a valid output pointer.
+ *
+ * @note The returned allocation is owned by the caller.
+ * @note This function performs a shallow byte copy. It does not
+ *       duplicate resources referenced by pointers within the value.
+ */
+static vector_result_t default_value_copy(
+    const void *const value,
+    size_t size,
+    void **valueOut);
+
+/**
+ * @brief Releases a value allocated by the default copy implementation.
+ *
+ * Releases the supplied value allocation using free().
+ *
+ * If value is NULL, the function returns without performing any action.
+ *
+ * @param value Pointer to the value allocation to release.
+ * @param size Size of the value in bytes. Unused by this implementation.
+ *
+ * @note This function is intended to be paired with default_value_copy().
+ */
+static void default_element_value_free(
+    void *value,
+    size_t size);
 
 #pragma endregion
 
@@ -1179,14 +1242,14 @@ vector_result_t vector_find_first(
 
         return VECTOR_NULL_ERROR;
     }
+    else if (indexOut == NULL)
+    {
+        return VECTOR_INVALID_PARAMS_ERROR;
+    }
     else if (startIndex >= vector->size || startIndex < 0)
     {
         *indexOut = -1;
         return VECTOR_INDEX_OUT_OF_RANGE_ERROR;
-    }
-    else if (indexOut == NULL)
-    {
-        return VECTOR_INVALID_PARAMS_ERROR;
     }
     else if (size == 0)
     {
