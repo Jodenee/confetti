@@ -98,7 +98,6 @@ typedef vector_result_t (*vector_growing_strategy_function_t)(
     const int64_t currentCapacity,
     int64_t *const newCapacityOut);
 
-
 /**
  * @brief Compares two vector elements.
  *
@@ -148,7 +147,6 @@ typedef int32_t (*vector_compare_function_t)(
     const size_t dataOneSize,
     const size_t dataTwoSize);
 
-
 /**
  * @brief Sorts a vector using a custom sorting implementation.
  *
@@ -182,7 +180,6 @@ typedef int32_t (*vector_compare_function_t)(
  */
 typedef vector_result_t (*vector_sorting_function_t)(vector_t *const vector, const bool ascending);
 
-
 /**
  * @brief Prints one vector element to a stream.
  *
@@ -201,7 +198,7 @@ typedef vector_result_t (*vector_sorting_function_t)(vector_t *const vector, con
  * @param value Pointer to the element's data. May be `NULL`.
  * @param size Size of the element in bytes.
  * @param stream Stream to which the element should be printed.
- * 
+ *
  * @pre stream must be a valid, open output stream.
  *
  * @return `VECTOR_SUCCESS` if printing succeeds.
@@ -217,7 +214,7 @@ typedef vector_result_t (*vector_print_function_t)(
     FILE *stream);
 
 typedef vector_result_t (*vector_value_copy_function_t)(
-    const void *const value, 
+    const void *const value,
     size_t size,
     void **valueOut);
 
@@ -279,9 +276,9 @@ typedef struct vector
  */
 typedef struct vector_iterator
 {
-    vector_t *vector;          /**< Non-owning pointer to the vector being iterated through. */
-    int64_t index;             /**< Index of the current iteration. */
-    vector_element_t *element; /**< Pointer to the current element. */
+    vector_t *vector;                /**< Non-owning pointer to the vector being iterated through. */
+    int64_t index;                   /**< Index of the current iteration. */
+    const vector_element_t *element; /**< Pointer to the current element. */
 } vector_iterator_t;
 
 #pragma endregion
@@ -1104,7 +1101,7 @@ CONFETTI_EXPORT vector_result_t vector_iterator_free(vector_iterator_t **iterato
  * @brief Converts a vector result code into its corresponding string representation.
  *
  * @details Returns a human-readable string identifying the supplied `vector_result_t`
- *          value. 
+ *          value.
  *
  * @param result Result code to convert.
  *

@@ -1299,6 +1299,35 @@ vector_result_t vector_element_free(vector_element_t **element)
     return VECTOR_SUCCESS;
 }
 
+const char *vector_result_to_string(vector_result_t result)
+{
+    switch (result)
+    {
+    case VECTOR_SUCCESS:
+        return "VECTOR_SUCCESS";
+    case VECTOR_INDEX_OUT_OF_RANGE_ERROR:
+        return "VECTOR_INDEX_OUT_OF_RANGE_ERROR";
+    case VECTOR_ELEMENT_NOT_FOUND_ERROR:
+        return "VECTOR_ELEMENT_NOT_FOUND_ERROR";
+    case VECTOR_NULL_ERROR:
+        return "VECTOR_NULL_ERROR";
+    case VECTOR_INVALID_PARAMS_ERROR:
+        return "VECTOR_INVALID_PARAMS_ERROR";
+    case VECTOR_ALLOCATION_FAILURE:
+        return "VECTOR_ALLOCATION_FAILURE";
+    case VECTOR_SIZE_LIMIT_REACHED:
+        return "VECTOR_SIZE_LIMIT_REACHED";
+    case VECTOR_IO_ERROR:
+        return "VECTOR_IO_ERROR";
+    default:
+        return "UNKNOWN";
+    }
+}
+
+#pragma endregion
+
+#pragma region Public Vector Iterator Function
+
 vector_result_t vector_iterator_create(vector_t *vector, vector_iterator_t **iteratorOut)
 {
     if (vector == NULL)
@@ -1364,31 +1393,6 @@ vector_result_t vector_iterator_free(vector_iterator_t **iterator)
     free((*iterator));
     *iterator = NULL;
     return VECTOR_SUCCESS;
-}
-
-const char *vector_result_to_string(vector_result_t result)
-{
-    switch (result)
-    {
-    case VECTOR_SUCCESS:
-        return "VECTOR_SUCCESS";
-    case VECTOR_INDEX_OUT_OF_RANGE_ERROR:
-        return "VECTOR_INDEX_OUT_OF_RANGE_ERROR";
-    case VECTOR_ELEMENT_NOT_FOUND_ERROR:
-        return "VECTOR_ELEMENT_NOT_FOUND_ERROR";
-    case VECTOR_NULL_ERROR:
-        return "VECTOR_NULL_ERROR";
-    case VECTOR_INVALID_PARAMS_ERROR:
-        return "VECTOR_INVALID_PARAMS_ERROR";
-    case VECTOR_ALLOCATION_FAILURE:
-        return "VECTOR_ALLOCATION_FAILURE";
-    case VECTOR_SIZE_LIMIT_REACHED:
-        return "VECTOR_SIZE_LIMIT_REACHED";
-    case VECTOR_IO_ERROR:
-        return "VECTOR_IO_ERROR";
-    default:
-        return "UNKNOWN";
-    }
 }
 
 #pragma endregion
