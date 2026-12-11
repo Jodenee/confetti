@@ -29,22 +29,79 @@ If not, see <https://www.gnu.org/licenses/>.
 
 #include "confetti_export.h"
 
-// definitions
+#pragma region Constants And Types Definitions
+
+#define DEFAULT_HASHTABLE_CAPACITY ((int64_t)16)
 
 typedef struct hashtable hashtable_t;
-typedef struct hashtable_node hashtable_node_t;
+typedef struct hashtable_iterator hashtable_iterator_t;
+typedef struct value value_t;
+typedef struct key_value_pair key_value_pair_t;
 typedef enum hashtable_result hashtable_result_t; 
 
+#pragma regionend
+
+#pragma region Public Structures
+
+typedef hashtable_result_t (*hashtable_growing_strategy_function_t)(
+    const int64_t currentCapacity,
+    int64_t *const newCapacityOut);
+
+typedef int32_t (*hashtable_compare_function_t)(
+    const void *const dataOne,
+    const void *const dataTwo,
+    const size_t dataOneSize,
+    const size_t dataTwoSize);
+
+typedef hashtable_result_t (*hashtable_print_function_t)(
+    const void *value,
+    size_t size,
+    FILE *stream);
+
+typedef hashtable_result_t (*hashtable_value_copy_function_t)(
+    const void *const value,
+    size_t size,
+    void **valueOut);
+
+typedef void (*hashtable_element_value_free_function_t)(
+    void *value,
+    size_t size);
+
 typedef struct hashtable {
-    linked_list_t* items; /* Storage of key value pairs */
-    int64_t size;         /* Number of key value pairs currently in the hashtable. */
+    int64_t size;
+    int64_t capacity;
+    key_value_pair_t** items;
+    hashtable_growing_strategy_function_t growingStrategy;
+
+    hashtable_compare_function_t keyCompare;
+    hashtable_compare_function_t valueCompare;
+
+    hashtable_print_function_t keyPrint;
+    hashtable_print_function_t valuePrint;
+
+    hashtable_value_copy_function_t keyCopy;
+    hashtable_value_copy_function_t valueCopy;
+
+    hashtable_element_value_free_function_t keyFree;
+    hashtable_element_value_free_function_t valueFree;
 } hashtable_t;
 
-typedef struct hashtable_node {
-    void* key;     /* Unique key identifier. */
+typedef struct hashtable_iterator
+{
+    hashtable_t *hashtable;          /**< Non-owning pointer to the vector being iterated through. */
+    int64_t index;                   /**< Index of the current iteration. */
+    const key_value_pair_t *item;    /**< Pointer to the current element. */
+} hashtable_iterator_t;
+
+typedef struct value {
     void* value;   /* Pointer to the value. */
     uint64_t size; /* The size of the value in memory. */
-} hashtable_node_t;
+} value_t;
+
+typedef struct key_value_pair {
+    value_t* key;     /* Unique key identifier. */
+    value_t* value;   /* Pointer to the value. */
+} key_value_pair_t;
 
 typedef enum hashtable_result {
     HASHTABLE_SUCCESS = 1,
@@ -54,7 +111,25 @@ typedef enum hashtable_result {
     HASHTABLE_ALLOCATION_FAILURE = -4
 } hashtable_result_t;
 
-// public function definitions
+#pragma endregion
+
+#pragma region Public Functions
+
+CONFETTI_EXPORT int32_t hashtable_compare_bytes(
+    const void *const dataOne,
+    const void *const dataTwo,
+    const size_t dataOneSize,
+    const size_t dataTwoSize);
+
+CONFETTI_EXPORT hashtable_result_t hashtable_grow_2x(
+    int64_t const currentCapacity, int64_t *const newCapacityOut);
+
+CONFETTI_EXPORT hashtable_result_t hashtable_print_address(
+    const void *value, size_t size, FILE *stream);
+
+#pragma endregion
+
+#pragma region Public Hashtable Functions
 
 CONFETTI_EXPORT hashtable_result_t hashtable_create(hashtable_t** hashtableOut);
 
@@ -83,3 +158,15 @@ CONFETTI_EXPORT hashtable_result_t hashtable_merge(const hashtable_t* const hash
 CONFETTI_EXPORT hashtable_result_t hashtable_keys(const hashtable_t* const hashtable, void** const keysOut);
 
 CONFETTI_EXPORT hashtable_result_t hashtable_values(const hashtable_t* const hashtable, void** const valuesOut);
+
+CONFETTI_EXPORT hashtable_result_t vector_iterator_create(hashtable_t *const hashtable, hashtable_iterator_t **iteratorOut);
+
+CONFETTI_EXPORT hashtable_result_t vector_iterator_next(hashtable_iterator_t *const iterator);
+
+CONFETTI_EXPORT hashtable_result_t vector_iterator_rewind(hashtable_iterator_t *const iterator);
+
+CONFETTI_EXPORT hashtable_result_t hashtable_iterator_free(hashtable_iterator_t **iterator);
+
+const char *hashtable_result_to_string(hashtable_result_t result);
+
+#pragma endregion

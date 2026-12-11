@@ -3,6 +3,7 @@ set(CONFETTI_SOURCES
     "list.c"
     "linked_list.c"
     "hashtable.c"
+    "hashtable_helpers.c"
 )
 
 # Define header files.
@@ -10,6 +11,7 @@ set(CONFETTI_HEADERS
     "include/list.h" 
     "include/linked_list.h"
     "include/hashtable.h"
+    "include/hashtable_helpers.h"
 )
 
 # include required packages.
